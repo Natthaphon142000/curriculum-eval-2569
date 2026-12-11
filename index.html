@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ระบบประเมินผลการใช้หลักสูตรสถานศึกษา</title>
+<meta name="description" content="แบบประเมินและระบบวิเคราะห์ผลการใช้หลักสูตรสถานศึกษา (CIPP) ระดับปฐมวัยและการศึกษาขั้นพื้นฐาน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an evaluation office tool shown to teachers and the school board
+   IDEA a school report card / evaluation matrix: levels down, CIPP dimensions across, each indicator a graded chip
+   PICTURE the CIPP matrix on the overview, cells coloured by verdict with the pass ratio large
+   COLOUR aluminium ground, white panels, black ink, orange pointer for actions; green/amber/red only for verdicts
+   TYPE IBM Plex Sans Thai 700 for titles and figures, 400/500 for text
+   LAYOUT sticky bar with tabs; overview = finding line, matrix full width, then respondents + forum issues side by side; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5a5e66,#a0a6ae);--line:light-dark(#d4d6da,#30343a);--soft:light-dark(#f4f5f6,#25282c);--acc:light-dark(#e84700,#ff6a26);--ok:light-dark(#16804a,#43c27e);--near:light-dark(#a86f00,#e3ac34);--bad:light-dark(#c93323,#ff6e5c);--none:light-dark(#a9adb3,#555a61)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:6}
+.bar{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;margin-right:auto}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}
+nav a{flex:none;padding:9px 12px 11px;color:var(--mute);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;font-weight:500}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+main{padding-block:24px 64px;max-width:1320px;margin:auto}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.12;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:21px;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:16px;margin:18px 0 8px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.note{border-left:4px solid var(--acc);background:var(--panel);padding:10px 14px;border-radius:6px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.verd{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--none);flex:none}
+.ok .dot,.dot.ok{background:var(--ok)}.near .dot,.dot.near{background:var(--near)}.bad .dot,.dot.bad{background:var(--bad)}
+.mx{display:grid;grid-template-columns:130px repeat(4,minmax(0,1fr));gap:8px}
+.mx .hd{font-weight:600;color:var(--mute);padding:0 4px;align-self:end}
+.mx .lv{font-weight:700;font-size:17px;align-self:center}
+.cell{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--none);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:170px}
+.cell.ok{border-top-color:var(--ok)}.cell.near{border-top-color:var(--near)}.cell.bad{border-top-color:var(--bad)}
+.cell .dn{display:none;font-weight:600;color:var(--mute)}
+.big{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cell.ok .big{color:var(--ok)}.cell.near .big{color:var(--near)}.cell.bad .big{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.chip{font-size:12.5px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink);text-decoration:none;display:inline-flex;gap:5px;align-items:center;background:var(--soft)}
+.chip:hover{border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.issues{list-style:none;margin:0;padding:0}
+.issues li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+.tag{font-size:12px;padding:1px 7px;border-radius:5px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:12px}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}.warn{color:var(--near);font-weight:600}
+button,.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.danger{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+input[type=number]{width:6.5em;text-align:right}
+textarea{width:100%;min-height:90px;resize:vertical}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h2 span{font-size:14px;color:var(--mute);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mute);margin-top:10px}
+.drop.over{border-color:var(--acc);color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+details summary{cursor:pointer;color:var(--mute);margin-top:10px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.show{opacity:1}
+.resp{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.resp select{font-size:14px;padding:5px}
+.hl{animation:hl 1.6s}
+@keyframes hl{from{background:color-mix(in srgb,var(--acc) 22%,transparent)}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){.hl{animation:none}#toast{transition:none}}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.mx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mx .hd{display:none}.mx .lv{grid-column:1/-1;margin-top:8px}.cell .dn{display:block}}
+@media(max-width:600px){.mx{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td small{display:inline;margin-left:6px}}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:8px}
+.role{flex-direction:column;align-items:flex-start;text-align:left;padding:20px;min-height:180px;gap:8px;border-radius:12px;font-weight:400}
+.role svg{width:60px;height:60px;color:var(--ink)}
+.role b{font-size:19px}
+.role span{color:var(--mute)}
+.role:hover{border-color:var(--acc)}
+.fhead{margin:6px 0 14px}
+h1.sm{font-size:clamp(22px,2.6vw,30px)}
+.fbar{position:sticky;top:var(--hh,0px);z-index:4;background:var(--bg);display:flex;gap:12px;align-items:center;padding-block:10px;margin-top:-24px;border-bottom:1px solid var(--line)}
+.prog{flex:1;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.prog i{display:block;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog em{display:block;height:100%;background:var(--acc);transition:width .2s}
+.intro p:first-child{margin:0}
+.fsec{margin-top:22px;max-width:880px}
+.fsec h2{margin-bottom:12px}
+.q{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px;margin:0 0 10px;min-width:0}
+.q legend{float:left;width:100%;padding:0;margin-bottom:10px;font-size:16px;line-height:1.5}
+.q legend b{color:var(--acc);margin-right:8px}
+.q.miss,.meta.miss{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 22%,transparent)}
+.opts{clear:both;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.op{position:relative}
+.op input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.op span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;background:var(--soft);pointer-events:none}
+.op span b{font-size:18px;line-height:1.1}
+.op small{font-size:12px;line-height:1.25;color:var(--mute)}
+.op input:checked+span{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.op input:checked+span small{color:inherit}
+.op input:focus-visible+span,.ch input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.kid .op span{min-height:92px;--face:light-dark(#fff1bf,#3b3520)}
+.kid .op small{font-size:14px;color:var(--ink)}
+.kid .op input:checked+span{background:light-dark(#ffd84d,#7a6512);color:var(--ink);border-color:var(--ink)}
+fieldset.meta{margin:0 0 10px;min-width:0}
+.meta legend{font-weight:600;padding:0 4px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.ch{position:relative}
+.ch input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.ch span{display:inline-block;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--soft);pointer-events:none}
+.ch input:checked+span{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.req{color:var(--bad)}
+.open{display:block;margin-bottom:12px;font-weight:500}
+.open textarea{margin-top:6px;min-height:64px}
+button.big{font-size:17px;padding:12px 30px}
+button:disabled{opacity:.55;cursor:default}
+.note.err{border-color:var(--bad)}
+.sw{display:flex;gap:10px;align-items:center;padding:6px 0}
+.steps{padding-left:20px;margin:0}
+.steps li{margin-bottom:8px}
+#who{font-size:13px;color:var(--mute)}
+@media(max-width:420px){.opts{gap:4px}.op small{font-size:11px}.q{padding:12px 10px}}
+</style>
+</head>
+<body>
+<header class="gut">
+  <div class="bar">
+    <div class="brand">ระบบประเมินผลการใช้หลักสูตรสถานศึกษา<small id="sub">ปฐมวัยและการศึกษาขั้นพื้นฐาน</small></div><span id="who"></span>
+  </div>
+  <nav id="nav" hidden></nav>
+</header>
+<main id="app" class="gut"><p>กำลังเตรียมระบบ…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+const KEY='curriculum-eval-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>x==null||isNaN(x)?'–':x.toFixed(2);
+const f1=x=>x==null||isNaN(x)?'–':(Math.round(x*10)/10).toString();
+const LV={K:'ปฐมวัย',B:'ขั้นพื้นฐาน'};
+const DIM={C:'บริบท',I:'ปัจจัยนำเข้า',P:'กระบวนการ',O:'ผลผลิต'};
+const TAGS=['จุดแข็ง','บริบท','ปัจจัยนำเข้า','กระบวนการ','ผลผลิต','ข้อเสนอแนะ'];
+const ST={ok:'ผ่าน',near:'ใกล้บรรลุ',bad:'ไม่ผ่าน',none:'ไม่มีข้อมูล'};
+
+const EQ=[['K-C1','หลักสูตรสอดคล้องกับหลักสูตรปฐมวัย 2560 และบริบท'],['K-C2','สาระและหน่วยประสบการณ์เหมาะกับวัยและท้องถิ่น'],['K-I1','ครูมีความรู้ความเข้าใจหลักสูตรและพัฒนาการเด็ก'],['K-I2','สื่อ มุมประสบการณ์ และสภาพแวดล้อมปลอดภัยเพียงพอ'],['K-P1','จัดประสบการณ์เน้นการเล่นและการลงมือทำ'],['K-P2','ประเมินพัฒนาการตามสภาพจริงต่อเนื่อง'],['K-P3','สื่อสารและร่วมมือกับผู้ปกครอง'],['K-O1','พัฒนาการ 4 ด้านบรรลุมาตรฐาน'],['K-O2','ผู้ปกครองเห็นพฤติกรรมเปลี่ยนแปลงในชีวิตประจำวัน'],['K-O3','ความพร้อมเข้าชั้นประถมศึกษาปีที่ 1'],['K-O4','ความพึงพอใจต่อการจัดการศึกษาปฐมวัย'],
+['B-C1','หลักสูตรสอดคล้องกับหลักสูตรแกนกลาง นโยบาย และชุมชน'],['B-C2','โครงสร้างเวลาเรียนและภาระงานเหมาะสม'],['B-I1','ครูมีจำนวนและความรู้ตรงกลุ่มสาระ'],['B-I2','สื่อ เทคโนโลยี แหล่งเรียนรู้ งบประมาณเพียงพอ'],['B-I3','คำอธิบายรายวิชา หน่วย และแผนครบถ้วน'],['B-P1','มาตรฐาน การสอน และการวัดผลเชื่อมโยงตลอดแนว'],['B-P2','การเรียนรู้เชิงรุกที่เชื่อมโยงชีวิตจริง'],['B-P3','การวัดผลหลากหลายเพื่อพัฒนาผู้เรียน'],['B-P4','การนิเทศ กำกับติดตาม และ PLC'],['B-P5','กิจกรรมพัฒนาผู้เรียน'],['B-O1','ผลสัมฤทธิ์ 8 กลุ่มสาระ'],['B-O2','ผลการทดสอบระดับชาติ'],['B-O3','การอ่าน คิดวิเคราะห์ และเขียน'],['B-O4','สมรรถนะสำคัญ 5 ประการ'],['B-O5','คุณลักษณะอันพึงประสงค์ 8 ประการ'],['B-O6','ทักษะศตวรรษที่ 21 และการนำไปใช้'],['B-O7','ความพึงพอใจต่อการใช้หลักสูตร']];
+const EQT=Object.fromEntries(EQ);
+const E=(K,B,any)=>({K,B,any});
+
+const PI=[['2.1','ลูกอยากมาโรงเรียน ไม่งอแงหรือหาข้ออ้าง',E('K-O4','B-O7')],['2.2','ลูกเล่าเรื่องที่โรงเรียนอย่างมีความสุข',E('K-O4','B-O7')],['2.3','ลูกพูดถึงครูในทางที่ดี',E('K-O4','B-O7')],['2.4','ลูกพูดถึงเพื่อนในทางที่ดี',E('K-O2','B-O4')],['2.5','โรงเรียนแจ้งข่าวและเรื่องของลูกสม่ำเสมอ',E('K-P3')],['2.6','ติดต่อครูได้สะดวกเมื่อมีเรื่องสงสัย',E('K-P3')],['2.7','โรงเรียนเปิดโอกาสให้มีส่วนร่วมในกิจกรรมของลูก',E('K-P3')],['2.8','รู้สึกว่าลูกปลอดภัยเมื่ออยู่ที่โรงเรียน',E('K-I2','B-I2')],
+['3ก.1','ลูกกินข้าวเองได้ ล้างมือก่อนกินและหลังเข้าห้องน้ำ',E('K-O2')],['3ก.2','ลูกวิ่ง กระโดด ปีนป่ายได้คล่องแคล่วขึ้น',E('K-O2')],['3ก.3','ลูกหยิบจับของเล็กๆ ใช้กรรไกร จับดินสอได้ดีขึ้น',E('K-O2')],['3ก.4','ลูกร่าเริง แจ่มใส บอกความรู้สึกตนเองได้',E('K-O2')],['3ก.5','ลูกชอบร้องเพลง วาดรูป หรือเต้นตามจังหวะ',E('K-O2')],['3ก.6','ลูกรู้จักแบ่งปัน พูดขอบคุณ ขอโทษ',E('K-O2')],['3ก.7','ลูกแต่งตัวเอง เก็บของเล่นเข้าที่ได้',E('K-O2')],['3ก.8','ลูกไม่ทิ้งขยะเรี่ยราด ดูแลต้นไม้หรือสัตว์เลี้ยงได้',E('K-O2')],['3ก.9','ลูกเล่นกับเพื่อนได้ รอคอยตามลำดับได้',E('K-O2')],['3ก.10','ลูกเล่าเรื่องเป็นประโยคได้ ตั้งใจฟังผู้ใหญ่',E('K-O2')],['3ก.11','ลูกช่างสังเกต ชอบถาม จัดกลุ่มสิ่งของได้',E('K-O2')],['3ก.12','ลูกเล่นสมมติ ประดิษฐ์ของเล่น คิดวิธีเล่นใหม่',E('K-O2')],['3ก.13','ลูกชอบหยิบหนังสือภาพมาดูหรือขอให้อ่านนิทาน',E('K-O2')],['3ก.14','กิจกรรมหรือสิ่งที่ให้ทำที่บ้านเหมาะกับวัย ไม่หนักเกินไป',E('K-P1')],['3ก.15','ลูกพร้อมและมั่นใจที่จะขึ้นชั้นถัดไป',E('K-O3')],
+['3ข.1','ลูกทำการบ้านหรืองานเสร็จและส่งตรงเวลา',E(null,'B-O5')],['3ข.2','ลูกตื่นนอน แต่งตัว เตรียมของไปโรงเรียนได้เอง',E(null,'B-O5')],['3ข.3','ลูกพูดความจริง ยอมรับเมื่อทำผิด',E(null,'B-O5')],['3ข.4','ลูกช่วยงานบ้านหรือช่วยผู้อื่นโดยไม่หวังสิ่งตอบแทน',E(null,'B-O5')],['3ข.5','ลูกใช้เงินและของอย่างประหยัด รู้จักเก็บออม',E(null,'B-O5')],['3ข.6','ลูกไหว้ ทักทาย พูดจาสุภาพกับผู้ใหญ่',E(null,'B-O5')],['3ข.7','ลูกอ่านหนังสือหรือค้นคว้าเรื่องที่สนใจด้วยตนเอง',E(null,'B-O5')],['3ข.8','ลูกอธิบายสิ่งที่เรียนให้คนในบ้านเข้าใจได้',E(null,'B-O4')],['3ข.9','ลูกมีเหตุผลเวลาพูดคุยหรือตัดสินใจ',E(null,'B-O4')],['3ข.10','ลูกพยายามหาทางแก้ปัญหาก่อนขอความช่วยเหลือ',E(null,'B-O4')],['3ข.11','ลูกควบคุมอารมณ์ได้ดีขึ้น เข้ากับคนอื่นได้',E(null,'B-O4')],['3ข.12','ลูกใช้โทรศัพท์หรือคอมพิวเตอร์เพื่อการเรียนและแบ่งเวลาเล่นได้',E(null,'B-O4')],['3ข.13','ลูกนำความรู้จากโรงเรียนมาใช้ที่บ้าน',E(null,'B-O6')],['3ข.14','ลูกทำงานร่วมกับเพื่อนได้',E(null,'B-O6')],['3ข.15','ลูกมีความคิดแปลกใหม่หรือสร้างชิ้นงานของตนเอง',E(null,'B-O6')],['3ข.16','ปริมาณการบ้านเหมาะสม ลูกยังมีเวลาพักผ่อน',E(null,'B-C2')],['3ข.17','กิจกรรมนอกห้องเรียนเป็นประโยชน์ต่อลูก',E(null,'B-P5')],
+['4.1','สิ่งที่โรงเรียนสอนสอดคล้องกับอาชีพ วัฒนธรรม และความต้องการของชุมชน',E('K-C2','B-C1',1)],['4.2','โรงเรียนใช้ภูมิปัญญาท้องถิ่นหรือคนในชุมชนมาร่วมสอน',E('K-C2','B-C1',1)],['4.3','คณะกรรมการสถานศึกษามีส่วนร่วมพิจารณาหลักสูตร',E(null,'B-C1',1)],['4.4','นักเรียนนำความรู้ไปทำประโยชน์ให้ชุมชน',E(null,'B-O6',1)],['5.5','ความพึงพอใจโดยรวมต่อการจัดการศึกษาของโรงเรียน',E('K-O4','B-O7')]];
+
+const TT=['วิสัยทัศน์และจุดเน้นสอดคล้องกับหลักสูตรแกนกลาง/ปฐมวัยและนโยบาย','หลักสูตรสะท้อนสภาพและความต้องการของผู้เรียนและชุมชน','สาระท้องถิ่นและหน่วยบูรณาการชุมชนใช้ได้จริง','โครงสร้างเวลาเรียนตามเกณฑ์และเหมาะกับวัย','รายวิชาเพิ่มเติมและกิจกรรมไม่สร้างภาระเกินควร','เอกสารหลักสูตรเข้าใจง่าย นำไปวางแผนได้จริง','เข้าใจมาตรฐาน ตัวชี้วัด หรือสภาพที่พึงประสงค์ที่สอน','ได้รับการพัฒนาเรื่องการใช้หลักสูตรเพียงพอ','ได้สอนตรงวิชาเอกหรือความถนัด','สื่อ วัสดุ อุปกรณ์เพียงพอ','อุปกรณ์เทคโนโลยีและอินเทอร์เน็ตพร้อมใช้','แหล่งเรียนรู้เพียงพอและเข้าถึงได้','งบประมาณวิชาการเพียงพอและทันเวลา','แผนการจัดการเรียนรู้สอดคล้องกับตัวชี้วัด','วิธีและเครื่องมือวัดผลสอดคล้องกับตัวชี้วัด','ใช้การเรียนรู้เชิงรุกที่หลากหลาย','เชื่อมโยงบทเรียนกับชีวิตจริงและท้องถิ่น','ใช้ผลประเมินระหว่างเรียนปรับการสอนและซ่อมเสริม','การนิเทศภายในสม่ำเสมอและเป็นประโยชน์','PLC ช่วยแก้ปัญหาการใช้หลักสูตรได้จริง','กิจกรรมพัฒนาผู้เรียนจัดได้ครบตามโครงสร้าง','เวลาสอนจริงเพียงพอให้ครบตัวชี้วัด','ผู้เรียนส่วนใหญ่บรรลุตัวชี้วัด','ผู้เรียนมีสมรรถนะสำคัญพัฒนาขึ้น','ผู้เรียนมีคุณลักษณะอันพึงประสงค์พัฒนาขึ้น','ผู้เรียนนำความรู้ไปใช้ในชีวิตจริง','พึงพอใจต่อหลักสูตรสถานศึกษาโดยรวม','หน่วยประสบการณ์ครอบคลุมสาระที่ควรเรียนรู้ 4 เรื่อง','ตัวบ่งชี้และสภาพที่พึงประสงค์ครบ 12 มาตรฐาน','กิจกรรมประจำวันให้เด็กเล่นอิสระและลงมือทำเพียงพอ','หลีกเลี่ยงการเร่งอ่านเขียนและแบบฝึกหัดที่ไม่เหมาะกับวัย','มุมประสบการณ์ สื่อ ของเล่นเพียงพอและปลอดภัย','ประเมินพัฒนาการด้วยการสังเกต บันทึก และแฟ้มผลงาน','โรงเรียนและผู้ปกครองร่วมมือพัฒนาเด็กสม่ำเสมอ','เชื่อมต่อการศึกษากับครูชั้น ป.1','มีคำสั่งและแผนบริหารหลักสูตรชัดเจน','มีปฏิทินและเครื่องมือนิเทศที่ใช้จริง','จัดสรรทรัพยากรตามความต้องการของกลุ่มสาระและปฐมวัย','ใช้ผลประเมินปีที่ผ่านมาปรับหลักสูตร','สื่อสารหลักสูตรให้ผู้ปกครองและชุมชนรับรู้'];
+const TS=[E('K-C1','B-C1'),E('K-C2','B-C1'),E('K-C2','B-C1'),E(null,'B-C2'),E(null,'B-C2'),E('K-C1','B-C1'),E('K-I1','B-I1'),E('K-I1','B-I1'),E(null,'B-I1'),E('K-I2','B-I2'),E(null,'B-I2'),E(null,'B-I2'),E(null,'B-I2'),E(null,'B-P1'),E(null,'B-P1'),E(null,'B-P2'),E(null,'B-P2'),E(null,'B-P3'),E(null,'B-P4'),E(null,'B-P4'),E(null,'B-P5'),E(null,'B-C2'),E(null,'B-O1'),E(null,'B-O4'),E(null,'B-O5'),E(null,'B-O6'),E('K-O4','B-O7'),E('K-C2'),E('K-C1'),E('K-P1'),E('K-P1'),E('K-I2'),E('K-P2'),E('K-P3'),E('K-O3'),E('K-I1','B-I2'),E(null,'B-P4'),E('K-I2','B-I2'),E(null,'B-C1'),E('K-P3','B-C1')];
+const TI=TT.map((t,i)=>['T'+(i+1),t,TS[i]]);
+const LI=[['หนูชอบมาโรงเรียน','B-O7'],['ครูสอนสนุก','B-P2'],['หนูได้เล่น ได้ลงมือทำระหว่างเรียน','B-P2'],['หนูได้ทำงานกับเพื่อน','B-O6'],['หนูเข้าใจสิ่งที่ครูสอน','B-O1'],['หนูอ่านหนังสือได้เก่งขึ้น','B-O3'],['หนูเอาสิ่งที่เรียนไปใช้ที่บ้าน','B-O6'],['การบ้านไม่มากเกินไป','B-C2'],['ครูชมหรือบอกวิธีทำให้ดีขึ้น','B-P3'],['หนูรู้สึกปลอดภัยที่โรงเรียน','B-I2']].map((x,i)=>['L'+(i+1),x[0],E(null,x[1])]);
+const UI=[['บทเรียนส่วนใหญ่ในปีนี้น่าสนใจ','B-P2'],['ครูใช้วิธีสอนหลากหลาย ไม่บรรยายอย่างเดียว','B-P2'],['ได้ทดลอง ทำโครงงาน หรือค้นคว้าเอง','B-P2'],['ได้ใช้คอมพิวเตอร์หรือแท็บเล็ตช่วยเรียน','B-I2'],['ครูบอกเกณฑ์ให้คะแนนก่อนให้ทำงาน','B-P3'],['ครูบอกว่างานดีตรงไหน ควรแก้ตรงไหน','B-P3'],['ชุมนุม ลูกเสือ/เนตรนารี แนะแนว มีประโยชน์','B-P5'],['ได้ทำกิจกรรมจิตอาสา','B-P5'],['การบ้านและชิ้นงานเหมาะสม ไม่ซ้ำซ้อน','B-C2'],['ตารางเรียนแต่ละวันไม่แน่นเกินไป','B-C2'],['กล้าพูด นำเสนอ อธิบายความคิดได้ดีขึ้น','B-O4'],['คิดหาเหตุผลก่อนเชื่อข้อมูลหรือข่าว','B-O4'],['หาทางแก้ปัญหาได้ด้วยตัวเองมากขึ้น','B-O4'],['ทำงานร่วมกับเพื่อนที่ไม่สนิทได้',['B-O4','B-O6']],['ใช้อินเทอร์เน็ตอย่างปลอดภัยและเหมาะสม','B-O4'],['เอาสิ่งที่เรียนไปใช้ในชีวิตจริงได้','B-O6'],['ส่งงานตรงเวลา รับผิดชอบงาน','B-O5'],['ทำงานด้วยตัวเอง ไม่ลอกงานเพื่อน','B-O5'],['มีความสุขกับการเรียนในปีนี้','B-O7'],['พอใจกับสิ่งที่โรงเรียนจัดให้เรียน','B-O7']].map((x,i)=>['U'+(i+1),x[0],E(null,x[1])]);
+
+const INST={
+P:{name:'ผู้ปกครองและชุมชน',short:'ผู้ปกครอง',max:5,unk:true,items:PI,
+ meta:[['P_ROLE','ฐานะผู้ตอบ',['1'],['ฐานะ','เกี่ยวข้อง']],['P_LEVEL','ชั้นของบุตรหลาน',['2'],['เรียนอยู่ชั้น','ระดับชั้น','ชั้นของ']]],
+ open:[['5.1','สิ่งที่ชอบหรือภูมิใจในโรงเรียน'],['5.2','การเปลี่ยนแปลงในตัวลูกที่ประทับใจ'],['5.3','สิ่งที่อยากให้ปรับปรุง'],['5.4','สิ่งที่อยากให้ลูกเรียนเพิ่ม']],
+ sec:[['ตอนที่ 2 ความสุขและการสื่อสาร','2.'],['ตอนที่ 3ก ปฐมวัย','3ก'],['ตอนที่ 3ข ขั้นพื้นฐาน','3ข'],['ตอนที่ 4 กรรมการ/ชุมชน','4.']]},
+T:{name:'ครูผู้สอนและผู้บริหาร',short:'ครู/ผู้บริหาร',max:5,items:TI,
+ meta:[['T_ROLE','ตำแหน่ง',[],['ตำแหน่ง']],['T_LEVEL','ระดับที่สอน',[],['ระดับที่สอน']]],
+ open:[['T_O1','ปัญหาเอกสารหลักสูตรและโครงสร้างเวลา'],['T_O2','ปัญหาครู สื่อ งบประมาณ แหล่งเรียนรู้'],['T_O3','ปัญหาการสอน การวัดผล การนิเทศ'],['T_O4','สิ่งที่ผู้เรียนยังไม่บรรลุ'],['T_O5','แนวปฏิบัติที่ดีที่ควรรักษา'],['T_O6','ข้อเสนอการปรับปรุงสำคัญที่สุด']],
+ sec:[['ทั้งฉบับ ข้อ 1–27',[1,27]],['ก1 บริบท',[1,6]],['ก2 ปัจจัยนำเข้า',[7,13]],['ก3 กระบวนการ',[14,22]],['ก4 ผลผลิต',[23,27]],['ก5 ครูปฐมวัย',[28,35]],['ก6 ผู้บริหาร',[36,40]]]},
+L:{name:'นักเรียน ป.1–3',short:'นร. ป.1–3',max:3,items:LI,meta:[['GRADE','ชั้น',[],['ชั้น']]],
+ open:[['L_O1','กิจกรรมที่ชอบที่สุด'],['L_O2','อยากให้โรงเรียนมีหรือเปลี่ยนอะไร']],sec:[['ทั้งฉบับ',[1,10]]]},
+U:{name:'นักเรียน ป.4–ม.3',short:'นร. ป.4–ม.3',max:5,items:UI,meta:[['GRADE','ชั้น',[],['ชั้น']]],
+ open:[['U_O1','วิชาหรือกิจกรรมที่ชอบที่สุด เพราะอะไร'],['U_O2','วิชาที่รู้สึกยาก อยากให้ครูสอนแบบไหน'],['U_O3','เรื่องที่อยากเรียนเพิ่ม'],['U_O4','สิ่งที่อยากให้โรงเรียนปรับปรุง']],sec:[['ทั้งฉบับ',[1,20]]]}};
+const SRC=['P','T','L','U'];
+const SCALE={P:'5 เห็นชัดเจนมาก · 4 เห็นค่อนข้างชัด · 3 เห็นบ้าง · 2 เห็นน้อย · 1 ไม่เห็นเลย · 0 ไม่ทราบ',T:'5 มากที่สุด · 4 มาก · 3 ปานกลาง · 2 น้อย · 1 น้อยที่สุด',L:'3 ใช่มาก · 2 ใช่บ้าง · 1 ไม่ใช่',U:'5 จริงที่สุด · 4 ค่อนข้างจริง · 3 จริงบ้าง · 2 ไม่ค่อยจริง · 1 ไม่จริงเลย'};
+
+const REC0=[['K-C1','องค์ประกอบหลักสูตรปฐมวัยครบถ้วน','%',100,100],['K-C2','หน่วยประสบการณ์ที่บูรณาการภูมิปัญญา/ชุมชน','%',30,32],['K-I1','ครูปฐมวัยจบเอกหรือผ่านการอบรมหลักสูตร','%',100,100],['K-I2','มุมประสบการณ์เฉลี่ยต่อห้อง','n',4,5],['K-P1','ห้องเรียนที่จัดกิจกรรมหลักครบ','%',100,100],['K-P2','เด็กมีบันทึกพัฒนาการครบ 2 ภาคเรียน','%',100,96],
+['K-O1','พัฒนาการด้านร่างกาย ระดับดี','%',85,90],['K-O1','พัฒนาการด้านอารมณ์-จิตใจ ระดับดี','%',85,88],['K-O1','พัฒนาการด้านสังคม ระดับดี','%',85,86],['K-O1','พัฒนาการด้านสติปัญญา ระดับดี','%',80,76],['K-O3','เด็ก อ.3 ผ่านการประเมินความพร้อม','%',90,92],
+['B-C1','องค์ประกอบหลักสูตรขั้นพื้นฐานครบถ้วน','%',100,100],['B-C2','ระดับชั้นที่เวลาเรียนเป็นไปตามเกณฑ์','%',100,100],['B-I1','ครูสอนตรงวิชาเอกหรือผ่านการอบรม','%',80,82],['B-I3','รายวิชาที่มีคำอธิบาย หน่วย และแผนครบ','%',100,100],['B-P1','หน่วยการเรียนรู้ที่ได้ระดับ 3 ขึ้นไป (Rubric)','%',80,72],['B-P3','รายวิชาที่ประเมินระหว่างเรียนและซ่อมเสริม','%',80,85],['B-P4','จำนวนครั้งนิเทศต่อครูต่อภาคเรียน','n',2,2],['B-P5','นักเรียนผ่านกิจกรรมพัฒนาผู้เรียน','%',95,99],
+['B-O1','ภาษาไทย ระดับ 3 ขึ้นไป','%',70,68,66],['B-O1','คณิตศาสตร์ ระดับ 3 ขึ้นไป','%',65,58,60],['B-O1','วิทยาศาสตร์และเทคโนโลยี ระดับ 3 ขึ้นไป','%',65,66,63],['B-O1','สังคมศึกษา ศาสนา และวัฒนธรรม ระดับ 3 ขึ้นไป','%',70,74,72],['B-O1','สุขศึกษาและพลศึกษา ระดับ 3 ขึ้นไป','%',85,91,90],['B-O1','ศิลปะ ระดับ 3 ขึ้นไป','%',80,88,85],['B-O1','การงานอาชีพ ระดับ 3 ขึ้นไป','%',80,86,84],['B-O1','ภาษาต่างประเทศ ระดับ 3 ขึ้นไป','%',60,55,57],
+['B-O2','RT ป.1 การอ่าน (คะแนนเฉลี่ย)','score',75,78,74],['B-O2','NT ป.3 ด้านคณิตศาสตร์ (คะแนนเฉลี่ย)','score',50,47,45],['B-O2','NT ป.3 ด้านภาษาไทย (คะแนนเฉลี่ย)','score',55,58,52],['B-O2','O-NET ป.6 คณิตศาสตร์ (คะแนนเฉลี่ย)','score',35,31,33],
+['B-O3','อ่าน คิดวิเคราะห์ และเขียน ระดับดีขึ้นไป','%',80,83],['B-O4','สมรรถนะการสื่อสาร ระดับดีขึ้นไป','%',80,84],['B-O4','สมรรถนะการคิด ระดับดีขึ้นไป','%',80,82],['B-O4','สมรรถนะการแก้ปัญหา ระดับดีขึ้นไป','%',80,80],['B-O4','สมรรถนะการใช้ทักษะชีวิต ระดับดีขึ้นไป','%',80,88],['B-O4','สมรรถนะการใช้เทคโนโลยี ระดับดีขึ้นไป','%',80,73],
+['B-O5','รักชาติ ศาสน์ กษัตริย์ ระดับดีขึ้นไป','%',85,92],['B-O5','ซื่อสัตย์สุจริต ระดับดีขึ้นไป','%',85,95],['B-O5','มีวินัย ระดับดีขึ้นไป','%',85,86],['B-O5','ใฝ่เรียนรู้ ระดับดีขึ้นไป','%',85,88],['B-O5','อยู่อย่างพอเพียง ระดับดีขึ้นไป','%',85,90],['B-O5','มุ่งมั่นในการทำงาน ระดับดีขึ้นไป','%',85,87],['B-O5','รักความเป็นไทย ระดับดีขึ้นไป','%',85,93],['B-O5','มีจิตสาธารณะ ระดับดีขึ้นไป','%',85,89]];
+
+/* ---------- sample data (fictional) ---------- */
+function sampleState(){
+  let s=20261211;const r=()=>(s=s*16807%2147483647)/2147483647;const g=()=>(r()+r()+r()-1.5)*1.15;
+  const pick=a=>a[Math.floor(r()*a.length)];
+  const BASE={P:{'2.5':3.6,'2.6':3.7,'3ก.13':3.7,'3ข.7':3.6,'3ข.12':3.4,'3ข.16':3.2},T:{T11:3.2,T13:3.3,T22:3.4,T16:4.35,T17:4.2,T20:3.7,T31:3.6,T15:3.8},U:{U1:3.4,U2:3.05,U3:3.1,U9:3.05,U10:3.15,U15:3.75,U12:3.6},L:{L8:2.1,L2:2.7}};
+  const DEF={P:4.0,T:4.1,U:3.95,L:2.6};
+  const OP={'5.1':[['ครูเอาใจใส่เด็กทุกคน','จุดแข็ง'],['กิจกรรมวันสำคัญสนุก ลูกได้แสดงออก','จุดแข็ง'],['ลูกอ่านหนังสือได้คล่องขึ้น','ผลผลิต'],['โรงเรียนสะอาดและปลอดภัย','จุดแข็ง'],['กิจกรรมปลูกผักที่ลูกเอามาทำที่บ้าน','จุดแข็ง']],
+   '5.2':[['ลูกช่วยงานบ้านมากขึ้น','ผลผลิต'],['กล้าพูดกล้าแสดงออก','ผลผลิต'],['ตื่นเช้าแต่งตัวเองได้','ผลผลิต'],['รู้จักเก็บเงินออม','ผลผลิต'],['พูดเพราะขึ้น ไหว้ผู้ใหญ่','ผลผลิต']],
+   '5.3':[['การบ้านบางวันเยอะเกินไป','บริบท'],['อยากให้แจ้งข่าวในกลุ่มไลน์สม่ำเสมอ','กระบวนการ'],['อยากให้มีครูภาษาอังกฤษเพิ่ม','ปัจจัยนำเข้า'],['ห้องน้ำควรปรับปรุง','ปัจจัยนำเข้า'],['อยากให้แจ้งค่าใช้จ่ายกิจกรรมล่วงหน้า','กระบวนการ']],
+   '5.4':[['ภาษาอังกฤษเพื่อการสื่อสาร','ข้อเสนอแนะ'],['คอมพิวเตอร์และการเขียนโปรแกรม','ข้อเสนอแนะ'],['ว่ายน้ำ','ข้อเสนอแนะ'],['ทักษะอาชีพในชุมชน','ข้อเสนอแนะ']],
+   T_O1:[['คำอธิบายรายวิชาเพิ่มเติมบางวิชาซ้ำซ้อนกัน','บริบท'],['เวลาเรียนถูกกิจกรรมแทรกบ่อย','บริบท']],T_O2:[['อินเทอร์เน็ตในห้องเรียนไม่เสถียร','ปัจจัยนำเข้า'],['งบซื้อสื่อมาช้า','ปัจจัยนำเข้า'],['ครูไม่ครบชั้น ต้องสอนนอกวิชาเอก','ปัจจัยนำเข้า']],T_O3:[['ยังออกแบบเครื่องมือวัดให้ตรงตัวชี้วัดไม่คล่อง','กระบวนการ'],['นิเทศเน้นเอกสารมากกว่าการสังเกตการสอน','กระบวนการ']],T_O4:[['การคิดคำนวณของ ป.4–6','ผลผลิต'],['การเขียนเรียงความ','ผลผลิต']],T_O5:[['PLC รายสัปดาห์ช่วยแก้ปัญหาได้จริง','จุดแข็ง'],['กิจกรรมโครงงานชุมชน','จุดแข็ง']],T_O6:[['ลดรายวิชาเพิ่มเติมที่ซ้ำซ้อน','ข้อเสนอแนะ'],['บูรณาการชิ้นงานข้ามวิชา','ข้อเสนอแนะ'],['ปรับเครื่องมือวัดผลให้ตรงตัวชี้วัด','ข้อเสนอแนะ']],
+   L_O1:[['เล่นกีฬาสี','จุดแข็ง'],['วาดรูป','จุดแข็ง'],['ทำขนม','จุดแข็ง'],['ร้องเพลง','จุดแข็ง']],L_O2:[['อยากมีสนามเด็กเล่นเพิ่ม','ปัจจัยนำเข้า'],['อยากมีหนังสือการ์ตูนในห้องสมุด','ปัจจัยนำเข้า'],['อยากให้ห้องน้ำสะอาด','ปัจจัยนำเข้า']],
+   U_O1:[['วิทยาศาสตร์ เพราะได้ทดลอง','จุดแข็ง'],['พลศึกษา เพราะได้เล่นกับเพื่อน','จุดแข็ง'],['ชุมนุมหุ่นยนต์','จุดแข็ง']],U_O2:[['คณิตศาสตร์ อยากให้มีตัวอย่างมากขึ้น','กระบวนการ'],['ภาษาอังกฤษ อยากได้ฝึกพูดจริง','กระบวนการ'],['คณิตศาสตร์ ครูสอนเร็วเกินไป','กระบวนการ']],U_O3:[['การเขียนโปรแกรม','ข้อเสนอแนะ'],['การทำอาหาร','ข้อเสนอแนะ'],['ภาษาจีน','ข้อเสนอแนะ']],U_O4:[['การบ้านหลายวิชาส่งวันเดียวกัน','บริบท'],['อยากให้ห้องสมุดเปิดตอนพักเที่ยง','ปัจจัยนำเข้า'],['อยากได้พัดลมในห้องเรียน','ปัจจัยนำเข้า']]};
+  const codes={};let id=0;
+  const mk=(inst,codesList,extra,openList,pOpen)=>{const bias=g()*0.35,max=INST[inst].max,row={id:inst+(++id),v:{},o:{},...extra};
+    codesList.forEach(c=>{const b=(BASE[inst][c]??DEF[inst]);let v=Math.round(b+bias*(max/5)+g()*(max===3?0.45:0.75));v=Math.max(1,Math.min(max,v));if(inst==='P'&&/^3/.test(c)&&r()<0.04)v=0;row.v[c]=v});
+    (openList||[]).forEach(q=>{if(r()<pOpen){const p=pick(OP[q]);row.o[q]=p[0];if(r()<0.55)codes[inst+'|'+row.id+'|'+q]=p[1]}});return row};
+  const data={P:[],T:[],L:[],U:[]};
+  const pc=l=>PI.map(i=>i[0]).filter(c=>c.startsWith('2.')||c==='5.5'||c.startsWith(l));
+  const po=['5.1','5.2','5.3','5.4'];
+  for(let i=0;i<42;i++)data.P.push(mk('P',pc('3ก'),{lv:['K'],lvt:'อนุบาล',role:'บิดา/มารดา'},po,0.45));
+  for(let i=0;i<84;i++){const lvt=pick(['ป.1–3','ป.4–6','ม.1–3']);data.P.push(mk('P',pc('3ข'),{lv:['B'],lvt,role:i<8?'กรรมการสถานศึกษา/ตัวแทนชุมชน':'บิดา/มารดา',committee:i<8},po,0.45))}
+  data.P.filter(x=>x.committee).forEach(x=>['4.1','4.2','4.3','4.4'].forEach(c=>{x.v[c]=Math.max(1,Math.min(5,Math.round(4+g()*0.7)))}));
+  const to=INST.T.open.map(o=>o[0]);
+  const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>'T'+(a+i));
+  for(let i=0;i<2;i++)data.T.push(mk('T',[...rng(1,27),...rng(36,40)],{lv:['K','B'],admin:true,role:'ผู้บริหาร',lvt:'ทุกระดับ'},to,0.7));
+  for(let i=0;i<5;i++)data.T.push(mk('T',[...rng(1,8),'T10','T12','T27',...rng(28,35)],{lv:['K'],role:'ครูผู้สอน',lvt:'ปฐมวัย'},to,0.7));
+  for(let i=0;i<19;i++)data.T.push(mk('T',rng(1,27),{lv:['B'],role:'ครูผู้สอน',lvt:pick(['ป.1–3','ป.4–6','ม.1–3'])},to,0.7));
+  for(let i=0;i<60;i++)data.L.push(mk('L',LI.map(x=>x[0]),{grade:pick(['ป.1','ป.2','ป.3'])},['L_O1','L_O2'],0.4));
+  for(let i=0;i<110;i++)data.U.push(mk('U',UI.map(x=>x[0]),{grade:pick(['ป.4','ป.5','ป.6','ม.1','ม.2','ม.3'])},['U_O1','U_O2','U_O3','U_O4'],0.35));
+  return {sample:true,meta:{school:'โรงเรียนตัวอย่าง',year:'2569',pop:{P:180,T:26,L:60,U:140}},data,codes,
+    records:REC0.map((x,i)=>({id:'r'+i,eq:x[0],label:x[1],unit:x[2],target:x[3],actual:x[4],prev:x[5]??null})),
+    forum:{date:'',people:'',keep:'PLC รายสัปดาห์ และกิจกรรมโครงงานชุมชน',fix:'ภาระการบ้านซ้ำซ้อนระหว่างวิชา; การเรียนรู้เชิงรุกที่นักเรียนรับรู้ต่ำกว่าครู',start:'ปฏิทินชิ้นงานกลางรายชั้น',stop:'รายวิชาเพิ่มเติมที่เนื้อหาซ้ำ'},
+    consensus:[{issue:'ลดภาระงานซ้ำซ้อน',part:'โครงสร้างรายวิชาเพิ่มเติม',eq:'B-C2',owner:'ฝ่ายวิชาการ',due:'',kpi:'ค่าเฉลี่ยข้อ U9–U10 ≥ 3.51'}]};
+}
+const defAST=()=>({pop:{P:0,T:0,L:0,U:0},records:REC0.map((x,i)=>({id:'r'+i,eq:x[0],label:x[1],unit:x[2],target:x[3],actual:null,prev:null})),codes:{},forum:{date:'',people:'',keep:'',fix:'',start:'',stop:''},consensus:[]});
+const defCFG=()=>({school:'',year:'',open:{P:true,T:true,L:true,U:true}});
+const CONF=window.APP_CONFIG||{};
+let MODE=CONF.GAS_URL?'gas':'local',ADMIN=false,ADMKEY='';
+let CFG=defCFG(),AST=defAST(),IMP={P:[],T:[],L:[],U:[]},RESP={P:[],T:[],L:[],U:[]};
+let demoOff=false,demoOn=false,DEMO=null,loadNote='',lastLoad=null;
+const realCount=()=>SRC.reduce((a,i)=>a+IMP[i].length+RESP[i].length,0);
+const isDemo=()=>ADMIN&&(demoOn||(!realCount()&&!demoOff));
+let S=null;
+function buildS(){if(isDemo()){DEMO??=sampleState();S=DEMO;return}
+  S={sample:false,meta:{school:CFG.school,year:CFG.year,pop:AST.pop},data:Object.fromEntries(SRC.map(i=>[i,[...RESP[i],...IMP[i]]])),records:AST.records,codes:AST.codes,forum:AST.forum,consensus:AST.consensus}}
+const pack=r=>({...r,v:Object.entries(r.v||{}),o:Object.entries(r.o||{})});
+const unpack=r=>({...r,v:Object.fromEntries(r.v||[]),o:Object.fromEntries(r.o||[])});
+const packAll=o=>Object.fromEntries(SRC.map(i=>[i,(o?.[i]||[]).map(pack)]));
+const unpackAll=o=>Object.fromEntries(SRC.map(i=>[i,(o?.[i]||[]).map(unpack)]));
+const LKEY='curriculum-eval-local';
+function saveLocal(){if(MODE!=='local')return;try{localStorage.setItem(LKEY,JSON.stringify({CFG,AST,IMP:packAll(IMP),RESP:packAll(RESP)}))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LKEY)||'null');if(j){CFG={...defCFG(),...j.CFG};AST={...defAST(),...j.AST};IMP=unpackAll(j.IMP);RESP=unpackAll(j.RESP)}}catch(e){}}
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3600)};
+/* Apps Script API: POST text/plain avoids a CORS preflight */
+async function api(action,data){const r=await fetch(CONF.GAS_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key:ADMKEY,...(data||{})})});
+  if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j}
+let wq=Promise.resolve();
+const queue=f=>(wq=wq.then(f).catch(e=>toast('บันทึกไม่สำเร็จ: '+(e?.message||''))));
+let tA=0;function saveAdmin(){if(S?.sample)return;if(MODE==='local'){saveLocal();return}clearTimeout(tA);tA=setTimeout(()=>queue(()=>api('saveState',{ast:AST})),900)}
+let tC=0;function saveCfg(){if(MODE==='local'){saveLocal();return}clearTimeout(tC);tC=setTimeout(()=>queue(()=>api('saveConfig',{cfg:CFG})),900)}
+const toWire=r=>{const {v,o,id,lv,lvt,role,committee,admin,grade,online,...meta}=r;return {id,meta,a:Object.entries(v||{}),o:Object.entries(o||{})}};
+function saveImport(i){if(MODE==='local'){saveLocal();return Promise.resolve()}return queue(()=>api('replaceImports',{inst:i,rows:IMP[i].map(toWire)}))}
+function finishRow(i,r){if(i==='P'){r.lvt=r.P_LEVEL||'';r.role=r.P_ROLE||'';r.lv=lvFrom(r.lvt);r.committee=/กรรมการ|ชุมชน/.test(r.role)}
+  if(i==='T'){r.role=r.T_ROLE||'';r.lvt=Array.isArray(r.T_LEVEL)?r.T_LEVEL.join(', '):(r.T_LEVEL||'');r.lv=lvFrom(r.lvt);r.admin=/ผู้บริหาร|ผู้อำนวยการ|รองผู้/.test(r.role)}
+  if(i==='L'||i==='U')r.grade=r.GRADE||'';return r}
+const fromWire=x=>finishRow(x.inst,{...(x.meta||{}),id:x.id,ts:x.ts,online:x.source==='online'?1:0,v:Object.fromEntries(x.a||[]),o:Object.fromEntries(x.o||[])});
+async function loadAdmin(){loadNote='กำลังโหลดข้อมูลจาก Google Sheets…';render();
+  try{const j=await api('loadAll');if(j.cfg)CFG={...defCFG(),...j.cfg};if(j.ast)AST={...defAST(),...j.ast};
+    const R0={P:[],T:[],L:[],U:[]},I0={P:[],T:[],L:[],U:[]};(j.rows||[]).forEach(x=>{if(INST[x.inst])(x.source==='import'?I0:R0)[x.inst].push(fromWire(x))});
+    RESP=R0;IMP=I0;lastLoad=new Date();loadNote=''}catch(e){loadNote='โหลดข้อมูลไม่สำเร็จ: '+e.message}
+  render()}
+
+/* ---------- statistics ---------- */
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sd=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const vr=a=>{const s=sd(a);return s==null?0:s*s};
+const crit=max=>max===3?2.34:3.51;
+const level=(m,max)=>m==null?'–':max===3?(m>=2.34?'มาก':m>=1.67?'ปานกลาง':'น้อย'):(m>=4.51?'มากที่สุด':m>=3.51?'มาก':m>=2.51?'ปานกลาง':m>=1.51?'น้อย':'น้อยที่สุด');
+const to5=(m,max)=>max===3?1+(m-1)*2:m;
+const flat=x=>Array.isArray(x)?x:[x];
+function eqOf(spec,inst,row){if(spec.any)return [spec.K,spec.B].filter(Boolean);const lv=inst==='T'?(row.admin?['K','B']:row.lv||[]):inst==='P'?(row.lv||[]):['B'];return lv.flatMap(l=>spec[l]?flat(spec[l]):[])}
+function judge(r){const a=num(r.actual),t=num(r.target),p=num(r.prev);if(a==null||t==null)return null;
+  if(r.unit==='%'){const d=a-t;return {pass:d>=0,near:d<0&&d>=-5,d,txt:d>=5?'สูงกว่าเป้าหมาย':d>=0?'บรรลุ':d>=-5?'ใกล้บรรลุ':'ไม่บรรลุ'}}
+  if(r.unit==='score'){const ok=a>=t||(p!=null&&a>p);return {pass:ok,near:false,d:a-t,txt:a>=t?'บรรลุ':ok?'สูงขึ้นจากปีก่อน':'ไม่บรรลุ'}}
+  return {pass:a>=t,near:false,d:a-t,txt:a>=t?'บรรลุ':'ไม่บรรลุ'}}
+function num(v){if(v===''||v==null)return null;const n=Number(v);return isNaN(n)?null:n}
+function alpha(rows,codes){const M=rows.map(r=>codes.map(c=>r.v[c])).filter(a=>a.every(v=>v!=null&&v!==0));const k=codes.length;if(M.length<3||k<2)return null;
+  const iv=codes.map((_,j)=>vr(M.map(a=>a[j]))).reduce((x,y)=>x+y,0),tv=vr(M.map(a=>a.reduce((x,y)=>x+y,0)));return tv?{a:k/(k-1)*(1-iv/tv),n:M.length,k}:null}
+
+function compute(){
+  const R={src:{},items:{},alpha:{},eq:{},dims:{},overall:{}};
+  SRC.forEach(inst=>{const D=INST[inst],rows=S.data[inst],acc={};
+    R.items[inst]=D.items.map(it=>{const vals=[];let unk=0,ans=0;rows.forEach(r=>{const v=r.v[it[0]];if(v==null)return;ans++;if(v===0){unk++;return}vals.push(v)});
+      const m=mean(vals);return {code:it[0],text:it[1],n:vals.length,m,sd:sd(vals),unk:ans?unk/ans*100:0,pass:m!=null&&m>=crit(D.max)}});
+    rows.forEach(r=>{const per={};D.items.forEach(it=>{const v=r.v[it[0]];if(v==null||v===0)return;eqOf(it[2],inst,r).forEach(e=>(per[e]??=[]).push(v))});
+      for(const e in per)(acc[e]??=[]).push(mean(per[e]))});
+    R.src[inst]={};for(const e in acc){const a=acc[e],m=mean(a);R.src[inst][e]={n:a.length,m,sd:sd(a),pass:m>=crit(D.max),m5:to5(m,D.max)}}
+    R.alpha[inst]=D.sec.map(([name,rule])=>{const codes=D.items.map(i=>i[0]).filter((c,ix)=>typeof rule==='string'?c.startsWith(rule):ix+1>=rule[0]&&ix+1<=rule[1]);
+      const rs=rows.filter(r=>codes.some(c=>r.v[c]!=null));return {name,...(alpha(rs,codes)||{a:null,n:0,k:codes.length})}})});
+  EQ.forEach(([code])=>{const comps=[],srcs=[];
+    SRC.forEach(inst=>{const s=R.src[inst][code];if(s&&s.n>=5){comps.push({pass:s.pass,near:false});srcs.push({inst,...s})}});
+    const recs=S.records.filter(r=>r.eq===code).map(r=>({r,j:judge(r)})).filter(x=>x.j);
+    recs.forEach(x=>comps.push({pass:x.j.pass,near:x.j.near}));
+    let st='none';if(comps.length)st=comps.every(c=>c.pass)?'ok':comps.some(c=>!c.pass&&!c.near)?'bad':'near';
+    const groups=srcs.map(s=>s.pass);if(recs.length)groups.push(recs.every(x=>x.j.pass));
+    let tri='–';if(groups.length>1){if(new Set(groups).size>1)tri='ขัดแย้ง';else{const m5=srcs.map(s=>s.m5);tri=m5.length>1&&Math.max(...m5)-Math.min(...m5)>0.5?'บางส่วน':'สอดคล้อง'}}
+    R.eq[code]={st,srcs,recs,tri,sdFlag:srcs.some(s=>s.sd>1)}});
+  ['K','B'].forEach(lv=>{let urgent=0,non=0,any=0;R.dims[lv]={};
+    Object.keys(DIM).forEach(d=>{const codes=EQ.map(e=>e[0]).filter(c=>c[0]===lv&&c[2]===d),wd=codes.filter(c=>R.eq[c].st!=='none'),ok=wd.filter(c=>R.eq[c].st==='ok').length;
+      const pct=wd.length?ok/wd.length*100:null;const st=pct==null?'none':pct>=80?'ok':pct>=60?'near':'bad';
+      R.dims[lv][d]={codes,ok,n:wd.length,pct,st,txt:st==='ok'?'เหมาะสม':st==='near'?'ควรปรับปรุงบางส่วน':st==='bad'?'ต้องปรับปรุงเร่งด่วน':'ยังไม่มีข้อมูล'};
+      if(pct!=null){any++;if(st==='bad')urgent++;if(st!=='ok')non++}});
+    R.overall[lv]=!any?{st:'none',txt:'ยังไม่มีข้อมูลพอตัดสิน'}:urgent>=2?{st:'bad',txt:'ปรับปรุงทั้งฉบับ'}:non?{st:'near',txt:'ปรับปรุงบางองค์ประกอบ'}:{st:'ok',txt:'ใช้ต่อโดยปรับปรุงเล็กน้อย'}});
+  return R}
+
+/* ---------- views ---------- */
+const V={};let R=null;let sel={item:'P',qual:'P',untag:false};
+const sampleNote=()=>S.sample?`<div class="note"><span><b>โหมดสาธิต</b> ข้อมูลตัวอย่างที่สมมติขึ้น ไม่ใช่ข้อมูลโรงเรียนจริง${realCount()?'':' (แสดงเพราะยังไม่มีคำตอบจริง)'} แก้ไขข้อมูลไม่ได้ในโหมดนี้</span><button data-act="demoToggle">ปิดโหมดสาธิต</button></div>`:'';
+const chip=c=>`<a class="chip ${R.eq[c].st}" href="#analysis" data-eq="${c}" title="${esc(EQT[c])} · ${ST[R.eq[c].st]}"><span class="dot ${R.eq[c].st}"></span>${c}</a>`;
+
+V.overview=()=>{const yr=S.meta.year?` ปีการศึกษา ${esc(S.meta.year)}`:'';
+  const issues=EQ.map(e=>e[0]).filter(c=>{const q=R.eq[c];return q.st==='bad'||q.st==='near'||q.tri==='ขัดแย้ง'||q.sdFlag});
+  return `${sampleNote()}<h1>ผลการประเมินการใช้หลักสูตร${yr}</h1><p class="mute">${esc(S.meta.school||'ระบุชื่อโรงเรียนในการตั้งค่าด้านล่าง')} · กรอบ CIPP ร่วมกับเกณฑ์ยึดจุดมุ่งหมาย</p>
+  <div class="verd">${['K','B'].map(l=>`<span class="pill ${R.overall[l].st}"><span class="dot"></span>${LV[l]}: ${R.overall[l].txt}</span>`).join('')}</div>
+  <div class="mx" role="table" aria-label="ผลรายมิติ"><div class="hd"></div>${Object.values(DIM).map(d=>`<div class="hd">${d}</div>`).join('')}
+  ${['K','B'].map(l=>`<div class="lv">${LV[l]}</div>${Object.keys(DIM).map(d=>{const x=R.dims[l][d];return `<div class="cell ${x.st}"><span class="dn">${DIM[d]}</span><div class="big">${x.pct==null?'–':Math.round(x.pct)+'%'}</div><div><b>${x.txt}</b><br><span class="mute">ผ่าน ${x.ok} จาก ${x.n} ตัวชี้วัดที่มีข้อมูล</span></div><div class="chips">${x.codes.map(chip).join('')}</div></div>`}).join('')}`).join('')}</div>
+  <div class="grid2"><div class="panel"><h2>ผู้ให้ข้อมูล</h2><div class="tiles">${SRC.map(i=>{const n=S.data[i].length,p=+S.meta.pop[i]||0;return `<div class="tile"><span class="mute">${INST[i].short}</span><b>${n}</b><span class="mute">${p?'ตอบกลับ '+f1(n/p*100)+'%':'ยังไม่ระบุจำนวนประชากร'}</span></div>`}).join('')}</div><p class="mute" style="margin-top:12px">ตั้งชื่อโรงเรียน ปีการศึกษา และจำนวนประชากรได้ที่หน้า <a href="#manage">จัดการ</a></p></div>
+   <div class="panel"><h2>ประเด็นที่ควรนำเข้าเวทีสะท้อนผล</h2>${issues.length?`<ul class="issues">${issues.map(c=>{const q=R.eq[c],why=[];if(q.st==='bad')why.push('ไม่ผ่านเกณฑ์');if(q.st==='near')why.push('ใกล้บรรลุ');if(q.tri==='ขัดแย้ง')why.push('แหล่งข้อมูลขัดแย้ง');if(q.sdFlag)why.push('S.D. > 1');return `<li><span class="dot ${q.st}"></span><span><b>${c}</b> ${esc(EQT[c])}<br>${why.map(w=>`<span class="tag">${w}</span>`).join(' ')}</span></li>`}).join('')}</ul>`:'<p class="mute">ยังไม่มีประเด็นที่ไม่ผ่านหรือขัดแย้ง</p>'}</div></div>`};
+
+/* import */
+let pend={};
+V.import=()=>`${sampleNote()}<h1>นำเข้าข้อมูลแบบสอบถาม</h1><p class="mute">รับไฟล์ .csv หรือ .xlsx จาก Google Forms/Sheets ระบบจับคู่คอลัมน์จากรหัสข้อที่ขึ้นต้นหัวคอลัมน์ (เช่น "2.1 ลูกอยากมาโรงเรียน", "T16", "U3") ส่วนที่จับคู่ไม่ได้เลือกเองได้ คำตอบที่ส่งผ่านหน้าแบบประเมินในระบบรวมเข้าการวิเคราะห์อัตโนมัติ ไม่ต้องนำเข้า</p>
+<div class="cards">${SRC.map(i=>{const D=INST[i],p=pend[i];return `<div class="panel card"><h2>${D.name}<span>นำเข้าแล้ว ${IMP[i].length} แถว</span></h2><p class="mute" style="font-size:13px">มาตรวัด: ${SCALE[i]}</p>
+ <label class="drop" data-drop="${i}">ลากไฟล์มาวาง หรือ <u>เลือกไฟล์</u><input type="file" accept=".csv,.xlsx,.xls,.tsv,.txt" data-file="${i}" hidden></label>
+ ${p?pendView(i,p):''}
+ <div class="row"><button data-act="tpl" data-i="${i}">แม่แบบ .csv</button>${IMP[i].length?`<button class="danger" data-act="wipe" data-i="${i}">${wipeArm===i?'ยืนยันลบที่นำเข้าทั้งหมด?':'ล้างข้อมูลที่นำเข้า'}</button>`:''}</div>
+ <details><summary>รหัสข้อคำถาม (${D.meta.length+D.items.length+D.open.length} คอลัมน์)</summary><div class="scroll"><table><tbody>${[...D.meta.map(m=>[m[0],m[1]]),...D.items.map(t=>[t[0],t[1]]),...D.open.map(o=>[o[0],o[1]+' (ปลายเปิด)'])].map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div></details></div>`}).join('')}</div>`;
+function fields(i){const D=INST[i];return [...D.items.map(t=>({code:t[0],label:t[1],keys:[t[0],...(i==='P'?['P'+t[0]]:[])],kw:[]})),...D.open.map(o=>({code:o[0],label:o[1],keys:[o[0]],kw:[],open:1})),...D.meta.map(m=>({code:m[0],label:m[1],keys:[m[0],...m[2]],kw:m[3],meta:1}))]}
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function autoMap(i,headers){const used=new Set(),map={};const H=headers.map(h=>{const t=String(h??'').replace(/^﻿/,'').replace(/\s+/g,' ').trim();const inner=(t.match(/\[([^\]]+)\]\s*$/)||[])[1];return {t,c:[inner,t].filter(Boolean)}});
+  fields(i).forEach(f=>{let col=-1;for(let j=0;j<H.length&&col<0;j++){if(used.has(j))continue;for(const k of f.keys){const re=new RegExp('^'+rx(k)+'(?![0-9]|\\.[0-9])');if(H[j].c.some(t=>re.test(t))){col=j;break}}}
+    if(col<0&&f.kw.length)for(let j=0;j<H.length;j++){if(!used.has(j)&&f.kw.some(w=>H[j].t.includes(w))){col=j;break}}
+    if(col>=0)used.add(col);map[f.code]=col});return map}
+function pendView(i,p){const F=fields(i),hit=F.filter(f=>p.map[f.code]>=0).length;
+  return `<div style="margin-top:10px"><b>${esc(p.name)}</b> · ${p.body.length} แถว · จับคู่ได้ ${hit}/${F.length} คอลัมน์
+  <div class="row"><button class="pri" data-act="commit" data-i="${i}" data-mode="replace">นำเข้า (แทนที่ข้อมูลเดิม)</button><button data-act="commit" data-i="${i}" data-mode="append">เพิ่มต่อท้าย</button><button data-act="cancel" data-i="${i}">ยกเลิก</button></div>
+  <details${hit<F.length?' open':''}><summary>ตรวจหรือแก้การจับคู่คอลัมน์</summary><div class="scroll"><table><tbody>${F.map(f=>`<tr><td><b>${esc(f.code)}</b><small>${esc(f.label)}</small></td><td><select data-map="${i}" data-code="${esc(f.code)}" aria-label="คอลัมน์ของ ${esc(f.code)}"><option value="-1">— ไม่มี —</option>${p.headers.map((h,j)=>`<option value="${j}"${p.map[f.code]===j?' selected':''}>${esc(String(h).slice(0,60))}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div></details></div>`}
+const TH='๐๑๒๓๔๕๖๗๘๙';
+const LBL=[['ไม่ทราบ',0],['เห็นชัดเจนมาก',5],['เห็นค่อนข้างชัด',4],['เห็นบ้าง',3],['เห็นน้อย',2],['ไม่เห็นเลย',1],['น้อยที่สุด',1],['มากที่สุด',5],['ปานกลาง',3],['ไม่ค่อยจริง',2],['ไม่จริงเลย',1],['ค่อนข้างจริง',4],['จริงที่สุด',5],['จริงบ้าง',3],['ไม่ใช่',1],['ใช่มาก',3],['ใช่บ้าง',2],['น้อย',2],['มาก',4]];
+function val(raw,i){let s=String(raw??'').trim().replace(/[๐-๙]/g,d=>TH.indexOf(d));if(!s)return undefined;const max=INST[i].max;
+  const m=s.match(/^([0-5])(?![0-9])/);let v=m?+m[1]:undefined;if(v==null){const l=LBL.find(x=>s.includes(x[0]));if(l)v=l[1]}
+  if(v==null)return undefined;if(v===0)return INST[i].unk?0:undefined;return Math.min(v,max)}
+function lvFrom(t){const s=String(t||''),o=[];if(/อนุบาล|ปฐมวัย|อ\.\s?[1-3]/.test(s))o.push('K');if(/ป\.|ม\.|ประถม|มัธยม/.test(s))o.push('B');return o}
+function commit(i,mode){const p=pend[i];const F=fields(i);const rows=p.body.map((b,ix)=>{const r={id:'I'+i+Date.now().toString(36)+ix,v:{},o:{}};
+  F.forEach(f=>{const c=p.map[f.code];if(c<0||c==null)return;const raw=b[c];if(f.meta){r[f.code]=String(raw??'').trim()}else if(f.open){const t=String(raw??'').trim();if(t&&!/^[-–.]$/.test(t))r.o[f.code]=t}else{const v=val(raw,i);if(v!==undefined)r.v[f.code]=v}});
+  return finishRow(i,r)}).filter(r=>Object.keys(r.v).length);
+  if(mode==='replace'){const ids=new Set(IMP[i].map(r=>r.id));IMP[i]=rows;for(const k in AST.codes)if(ids.has(k.split('|')[1]))delete AST.codes[k]}else IMP[i]=IMP[i].concat(rows);
+  demoOn=false;delete pend[i];saveImport(i);saveAdmin();render();toast(`นำเข้า ${rows.length} แถวสำหรับ${INST[i].short}`)}
+function parseCSV(t){t=t.replace(/^﻿/,'');const d=(t.split('\n')[0].match(/\t/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?'\t':',';const out=[];let row=[],f='',q=false;
+  for(let k=0;k<t.length;k++){const c=t[k];if(q){if(c==='"'){if(t[k+1]==='"'){f+='"';k++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'){row.push(f.replace(/\r$/,''));out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f.replace(/\r$/,''));out.push(row)}return out}
+async function readFile(i,file){try{let rows;if(/\.xlsx?$/i.test(file.name)){if(!window.XLSX){toast('ตัวอ่าน Excel ยังโหลดไม่เสร็จ ลองอีกครั้งหรือบันทึกเป็น .csv');return}
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}else rows=parseCSV(await file.text());
+  rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));if(rows.length<2){toast('ไม่พบข้อมูลในไฟล์');return}
+  pend[i]={name:file.name,headers:rows[0],body:rows.slice(1),map:autoMap(i,rows[0])};render()}catch(e){toast('อ่านไฟล์ไม่ได้: '+e.message)}}
+
+/* records */
+V.records=()=>`${sampleNote()}<h1>ผลผู้เรียนและหลักฐานเอกสาร</h1><p class="mute">กรอกผลจริงและค่าเป้าหมายจากแผนปฏิบัติการ ระบบตัดสินตามเกณฑ์ยึดจุดมุ่งหมาย: ร้อยละ ≥ เป้า = บรรลุ, ต่ำกว่าไม่เกิน 5 จุด = ใกล้บรรลุ; คะแนนสอบระดับชาติผ่านเมื่อ ≥ เป้าหมายหรือสูงขึ้นจากปีก่อน</p>
+${['K','B'].map(l=>`<h2 style="margin-top:22px">${LV[l]}</h2><div class="panel scroll"><table class="stack"><thead><tr><th>รหัส</th><th>รายการ</th><th class="n">ปีก่อน</th><th class="n">ผลปีนี้</th><th class="n">เป้าหมาย</th><th class="n">ผลต่าง</th><th>ผลการตัดสิน</th></tr></thead><tbody>
+${S.records.filter(r=>r.eq[0]===l).map(r=>{const j=judge(r);const u=r.unit==='%'?'%':r.unit==='n'?'':'';return `<tr><td data-l="รหัส"><b>${r.eq}</b></td><td data-l="รายการ">${r.eq==='B-O2'?`<input id="lb_${r.id}" data-rec="${r.id}" data-f="label" value="${esc(r.label)}" style="width:100%;font-size:14px"${dis()}>`:esc(r.label)}</td>
+<td class="n" data-l="ปีก่อน"><input id="pv_${r.id}" type="number" step="any" data-rec="${r.id}" data-f="prev" value="${esc(r.prev??'')}" aria-label="ปีก่อน"${dis()}></td><td class="n" data-l="ผลปีนี้"><input id="ac_${r.id}" type="number" step="any" data-rec="${r.id}" data-f="actual" value="${esc(r.actual??'')}" aria-label="ผลปีนี้"${dis()}></td><td class="n" data-l="เป้าหมาย"><input id="tg_${r.id}" type="number" step="any" data-rec="${r.id}" data-f="target" value="${esc(r.target??'')}" aria-label="เป้าหมาย"${dis()}>${u}</td>
+<td class="n" data-l="ผลต่าง">${j?(j.d>0?'+':'')+f1(j.d):'–'}</td><td data-l="ผลการตัดสิน" class="${j?j.pass?'pass':j.near?'warn':'fail':''}">${j?j.txt:'<span class="mute">รอข้อมูล</span>'}</td></tr>`}).join('')}</tbody></table></div>`).join('')}`;
+
+/* analysis */
+const sCell=(s,i)=>s?`<span class="${s.pass?'pass':'fail'}">${f2(s.m)}</span> (${f2(s.sd)})<small>n=${s.n}${INST[i].max===3?' · 3 ระดับ':''}</small>`:'<span class="mute">–</span>';
+V.analysis=()=>`${sampleNote()}<h1>ผลการวิเคราะห์รายคำถามการประเมิน</h1><p class="mute">ค่าเฉลี่ยรายแหล่ง = ค่าเฉลี่ยของผู้ตอบแต่ละคน (คนละ 1 เสียง) เกณฑ์ x̄ ≥ 3.51 (มาตร 3 ระดับ ≥ 2.34) แสดงเฉพาะกลุ่มที่ n ≥ 5 · สามเส้า: สอดคล้อง / บางส่วน (ค่าเฉลี่ยห่างกันเกิน 0.5) / ขัดแย้ง</p>
+${['K','B'].map(l=>`<h2 style="margin-top:22px">${LV[l]}</h2><div class="panel scroll"><table class="stack"><thead><tr><th>รหัส</th><th>ประเด็น</th>${SRC.map(i=>`<th>${INST[i].short}</th>`).join('')}<th>ผลผู้เรียน/เอกสาร</th><th>สามเส้า</th><th>ผล</th></tr></thead><tbody>
+${EQ.filter(e=>e[0][0]===l).map(([c,t])=>{const q=R.eq[c];const rp=q.recs.filter(x=>x.j.pass).length;return `<tr id="eq-${c}"><td data-l="รหัส"><b>${c}</b></td><td data-l="ประเด็น">${esc(t)}</td>${SRC.map(i=>`<td data-l="${INST[i].short}">${sCell(q.srcs.find(s=>s.inst===i),i)}</td>`).join('')}
+<td data-l="ผลผู้เรียน/เอกสาร">${q.recs.length?`<span class="${rp===q.recs.length?'pass':'fail'}">บรรลุ ${rp}/${q.recs.length}</span>`:'<span class="mute">–</span>'}</td><td data-l="สามเส้า" class="${q.tri==='ขัดแย้ง'?'fail':q.tri==='บางส่วน'?'warn':''}">${q.tri}${q.sdFlag?'<small>S.D. > 1 ความเห็นกระจาย</small>':''}</td><td data-l="ผล"><span class="pill ${q.st}" style="padding:2px 9px"><span class="dot"></span>${ST[q.st]}</span></td></tr>`}).join('')}</tbody></table></div>`).join('')}
+<h2 style="margin-top:28px">วิเคราะห์รายข้อและค่าความเชื่อมั่น</h2><div class="seg">${SRC.map(i=>`<button data-act="selItem" data-i="${i}" class="${sel.item===i?'on':''}">${INST[i].name}</button>`).join('')}</div>${itemTable(sel.item)}`;
+function itemTable(i){const D=INST[i],A=R.alpha[i];return `<div class="panel"><p><b>Cronbach's α</b> · ${A.map(a=>`${esc(a.name)}: ${a.a==null?'ข้อมูลไม่พอ':`<b class="${a.a>=0.7?'pass':'fail'}">${a.a.toFixed(3)}</b> <span class="mute">(n=${a.n}, ${a.k} ข้อ)</span>`}`).join(' · ')}</p><p class="mute" style="font-size:13px">เกณฑ์ α ≥ 0.70 ใช้กับข้อมูลทดลองใช้ (try-out) และข้อมูลจริง คำนวณจากผู้ตอบที่ตอบครบทุกข้อในตอนนั้น</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ข้อ</th><th>ข้อคำถาม</th><th class="n">n</th><th class="n">x̄</th><th class="n">S.D.</th><th>ระดับ</th>${D.unk?'<th class="n">ไม่ทราบ</th>':''}<th>หมายเหตุ</th></tr></thead><tbody>
+${R.items[i].map(x=>`<tr><td data-l="ข้อ"><b>${esc(x.code)}</b></td><td data-l="ข้อคำถาม">${esc(x.text)}</td><td class="n" data-l="n">${x.n}</td><td class="n ${x.n?x.pass?'pass':'fail':''}" data-l="x̄">${f2(x.m)}</td><td class="n" data-l="S.D.">${f2(x.sd)}</td><td data-l="ระดับ">${level(x.m,D.max)}</td>${D.unk?`<td class="n" data-l="ไม่ทราบ">${f1(x.unk)}%</td>`:''}<td data-l="หมายเหตุ">${x.sd>1?'<span class="tag">ความเห็นกระจาย</span> ':''}${D.unk&&x.unk>20?'<span class="tag">ผู้ปกครองสังเกตไม่ได้มาก</span>':''}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+/* qualitative */
+function tally(){const t={};SRC.forEach(i=>{t[i]={};TAGS.forEach(g=>t[i][g]=0)});for(const k in S.codes){const [i]=k.split('|');if(t[i]&&t[i][S.codes[k]]!=null)t[i][S.codes[k]]++}return t}
+V.qual=()=>{const t=tally(),i=sel.qual,D=INST[i];let total=0,coded=0;D.open.forEach(([q])=>S.data[i].forEach(r=>{if(r.o?.[q]){total++;if(S.codes[i+'|'+r.id+'|'+q])coded++}}));
+ return `${sampleNote()}<h1>วิเคราะห์เนื้อหาข้อมูลเชิงคุณภาพ</h1><p class="mute">อ่านคำตอบปลายเปิดแล้วลงรหัสตามมิติ CIPP ตารางความถี่ด้านล่างใช้ในบทที่ 4 ตาราง 4.11 ควรให้ผู้ลงรหัส 2 คนตรวจทานกันอย่างน้อยร้อยละ 20</p>
+ <div class="panel scroll"><table><thead><tr><th>รหัสประเด็น</th>${SRC.map(s=>`<th class="n">${INST[s].short}</th>`).join('')}<th class="n">รวม</th></tr></thead><tbody>${TAGS.map(g=>`<tr><td>${g}</td>${SRC.map(s=>`<td class="n">${t[s][g]}</td>`).join('')}<td class="n"><b>${SRC.reduce((a,s)=>a+t[s][g],0)}</b></td></tr>`).join('')}</tbody></table></div>
+ <div class="seg" style="margin-top:18px">${SRC.map(s=>`<button data-act="selQual" data-i="${s}" class="${i===s?'on':''}">${INST[s].short}</button>`).join('')}<label class="pill" style="margin-left:auto"><input type="checkbox" id="untag" data-act="untag"${sel.untag?' checked':''}> เฉพาะที่ยังไม่ลงรหัส</label></div>
+ <p class="mute">ลงรหัสแล้ว ${coded} จาก ${total} คำตอบ</p>
+ ${D.open.map(([q,label])=>{const rs=S.data[i].filter(r=>r.o?.[q]&&(!sel.untag||!S.codes[i+'|'+r.id+'|'+q]));return `<div class="panel" style="margin-top:12px"><h3 style="margin-top:0">${esc(q)} ${esc(label)} <span class="mute">(${rs.length})</span></h3>${rs.length?rs.map(r=>{const k=i+'|'+r.id+'|'+q;return `<div class="resp"><span>${esc(r.o[q])}</span><select data-code-key="${esc(k)}" aria-label="รหัสประเด็น"${dis()}><option value="">— รหัส —</option>${TAGS.map(g=>`<option${S.codes[k]===g?' selected':''}>${g}</option>`).join('')}</select></div>`}).join(''):'<p class="mute">ไม่มีคำตอบ</p>'}</div>`}).join('')}`};
+
+/* forum */
+V.forum=()=>`${sampleNote()}<h1>เวทีสะท้อนผลแบบร่วมมือร่วมใจ</h1><p class="mute">ใช้หน้านี้ระหว่างประชุม 2 ชั่วโมง: ขั้นกลุ่มย่อยบันทึก Keep–Fix–Start–Stop ขั้นตัดสินใจร่วมบันทึกข้อตกลงที่ได้ฉันทามติ (ทุกคนชูนิ้ว ≥ 3)</p>
+<div class="panel"><div class="form"><label>วันที่จัดเวที<input id="f_date" type="date" data-forum="date" value="${esc(S.forum.date)}"${dis()}></label><label>ผู้เข้าร่วม (เช่น ผู้บริหาร 2 ครู 12 ผู้ปกครอง 5)<input id="f_people" data-forum="people" value="${esc(S.forum.people)}"${dis()}></label></div></div>
+<div class="grid2">${[['keep','Keep: สิ่งที่ควรรักษาไว้'],['fix','Fix: สิ่งที่ควรแก้และสาเหตุ'],['start','Start: สิ่งที่ควรเริ่มใหม่'],['stop','Stop: สิ่งที่ควรเลิก']].map(([k,l])=>`<label class="panel" style="display:block"><b>${l}</b><textarea id="f_${k}" data-forum="${k}"${dis()}>${esc(S.forum[k])}</textarea></label>`).join('')}</div>
+<h2 style="margin-top:24px">บันทึกฉันทามติ</h2><div class="panel scroll"><table class="stack"><thead><tr><th>ประเด็นปรับปรุง</th><th>ส่วนของหลักสูตรที่แก้</th><th>รหัส EQ</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ</th><th>ตัวชี้วัดความสำเร็จปีหน้า</th><th></th></tr></thead><tbody>
+${S.consensus.map((c,ix)=>`<tr>${['issue','part','eq','owner','due','kpi'].map((f,fi)=>`<td data-l="${['ประเด็น','ส่วนที่แก้','EQ','ผู้รับผิดชอบ','กำหนดเสร็จ','ตัวชี้วัด'][fi]}"><input id="c_${ix}_${f}" ${f==='due'?'type="date"':''} data-cons="${ix}" data-f="${f}" value="${esc(c[f])}" style="width:100%;min-width:${f==='eq'?'5em':'9em'};font-size:14px"${dis()}></td>`).join('')}<td><button class="danger" data-act="delCons" data-i="${ix}" aria-label="ลบแถว"${dis()}>ลบ</button></td></tr>`).join('')||'<tr><td colspan="7" class="mute">ยังไม่มีข้อตกลง</td></tr>'}</tbody></table></div>
+<div class="row"><button data-act="addCons"${dis()}>เพิ่มแถว</button><button data-act="fromIssues"${dis()}>เพิ่มจากตัวชี้วัดที่ไม่ผ่านหรือขัดแย้ง</button></div>`;
+
+/* export */
+V.export=()=>`${sampleNote()}<h1>ส่งออกและสำรองข้อมูล</h1><p class="mute">${MODE==='gas'?'ข้อมูลเก็บใน Google Sheets ผ่าน Apps Script ส่งออกไฟล์โครงการ (.json) ไว้เป็นสำเนาสำรองได้':'โหมดทดลอง: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ควรส่งออกไฟล์โครงการ (.json) เป็นระยะ'}</p>
+<div class="cards"><div class="panel card"><h2>รายงานผลการประเมิน</h2><p>รายงานบทที่ 4 แบบเต็ม (ตารางทุกมิติ แยกปฐมวัยและขั้นพื้นฐาน รายข้อ ค่า α ข้อมูลเชิงคุณภาพ สามเส้า และบันทึกฉันทามติ) พร้อมคำบรรยายใต้ตารางที่คำนวณจากข้อมูล เปิดด้วย Word แล้วบันทึกเป็น .docx ได้</p><button class="pri" data-act="report">ส่งออกรายงาน (.html)</button></div>
+<div class="panel card"><h2>ตารางผลการวิเคราะห์</h2><p>สมุดงาน Excel: ผลราย EQ, รายข้อทุกชุด, ผลผู้เรียน/เอกสาร, ความถี่เชิงคุณภาพ, ฉันทามติ</p><div class="row"><button data-act="xlsx">ส่งออก .xlsx</button><button data-act="csv">ผลราย EQ (.csv)</button></div></div>
+<div class="panel card"><h2>ไฟล์โครงการ</h2><p>บันทึกทุกอย่างในระบบเป็นไฟล์เดียว นำกลับมาเปิดต่อได้</p><div class="row"><button data-act="json">ส่งออก .json</button><label class="btn">นำเข้า .json (แทนที่)<input type="file" accept=".json" data-proj hidden></label><label class="btn">รวมคำตอบจากเครื่องอื่น (.json)<input type="file" accept=".json" multiple data-merge hidden></label></div></div>
+<div class="panel card"><h2>แม่แบบและรหัสข้อคำถาม</h2><p>ไฟล์รหัสข้อทั้งหมดพร้อมข้อความ มาตรวัด และรหัส EQ ใช้สร้าง Google Forms ให้หัวข้อคำถามขึ้นต้นด้วยรหัส</p><div class="row"><button data-act="codebook">รหัสข้อคำถาม (.csv)</button>${SRC.map(i=>`<button data-act="tpl" data-i="${i}">แม่แบบ${INST[i].short}</button>`).join('')}</div></div>
+<div class="panel card"><h2>เริ่มใหม่</h2><p>ล้างผลผู้เรียนและเอกสาร การลงรหัส บันทึกเวที และข้อมูลที่นำเข้า (คำตอบที่ส่งในระบบลบได้ที่หน้าจัดการ) ส่งออก .json ก่อนถ้าต้องการเก็บ</p><div class="row"><button class="danger" data-act="reset">${wipeArm==='all'?'ยืนยันลบทั้งหมด?':'ล้างข้อมูลทั้งหมด'}</button><button data-act="demoToggle">${isDemo()?'ปิดโหมดสาธิต':'ดูโหมดสาธิต'}</button></div></div></div>`;
+
+/* ---------- export builders ---------- */
+const MIME={html:'text/html',csv:'text/csv',json:'application/json',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+async function saveFile(filename,data){const ext=filename.split('.').pop();const blob=data instanceof Blob?data:new Blob([data],{type:(MIME[ext]||'application/octet-stream')+';charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('ดาวน์โหลด '+filename)}
+const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=a=>'﻿'+a.map(r=>r.map(csvCell).join(',')).join('\r\n');
+const fn=s=>`${s} ${S.meta.year||''}`.trim();
+function eqRows(){return [['รหัส','ระดับ','มิติ','ประเด็น',...SRC.flatMap(i=>[INST[i].short+' x̄',INST[i].short+' S.D.',INST[i].short+' n']),'ผลผู้เรียน/เอกสาร (บรรลุ/ทั้งหมด)','สามเส้า','ผล'],...EQ.map(([c,t])=>{const q=R.eq[c];return [c,LV[c[0]],DIM[c[2]],t,...SRC.flatMap(i=>{const s=q.srcs.find(x=>x.inst===i);return s?[+s.m.toFixed(2),s.sd==null?'':+s.sd.toFixed(2),s.n]:['','','']}),q.recs.length?q.recs.filter(x=>x.j.pass).length+'/'+q.recs.length:'',q.tri,ST[q.st]]})]}
+function tblHTML(head,rows){return `<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`}
+function reportHTML(){let tn=0;const T=(cap,head,rows)=>`<p class="cap">ตาราง 4.${++tn} ${esc(cap)}</p>${tblHTML(head,rows)}`;
+ const narr=(lv)=>Object.keys(DIM).map(d=>{const x=R.dims[lv][d];return x.pct==null?'':`ด้าน${DIM[d]} ผ่านเกณฑ์ ${x.ok} จาก ${x.n} ตัวชี้วัด (ร้อยละ ${f1(x.pct)}) อยู่ในเกณฑ์${x.txt}`}).filter(Boolean).join(' ');
+ const eqTab=lv=>T(`ผลการประเมินรายคำถามการประเมิน ระดับ${LV[lv]}`,['รหัส','ประเด็น',...SRC.map(i=>INST[i].short+' x̄ (S.D.)'),'ผลผู้เรียน/เอกสาร','สามเส้า','ผล'],EQ.filter(e=>e[0][0]===lv).map(([c,t])=>{const q=R.eq[c];return [c,esc(t),...SRC.map(i=>{const s=q.srcs.find(x=>x.inst===i);return s?`${f2(s.m)} (${f2(s.sd)}) n=${s.n}`:'–'}),q.recs.length?`บรรลุ ${q.recs.filter(x=>x.j.pass).length}/${q.recs.length}`:'–',q.tri,ST[q.st]]}));
+ const recTab=lv=>T(`ผลผู้เรียนและหลักฐานเอกสารเทียบค่าเป้าหมาย ระดับ${LV[lv]}`,['รหัส','รายการ','ปีก่อน','ผลปีนี้','เป้าหมาย','ผลต่าง','ผลการตัดสิน'],S.records.filter(r=>r.eq[0]===lv).map(r=>{const j=judge(r);return [r.eq,esc(r.label),esc(r.prev??'–'),esc(r.actual??'–'),esc(r.target??'–'),j?f1(j.d):'–',j?j.txt:'รอข้อมูล']}));
+ const worst=lv=>EQ.filter(e=>e[0][0]===lv&&R.eq[e[0]].st!=='none').map(e=>e[0]);
+ const bad=lv=>worst(lv).filter(c=>R.eq[c].st!=='ok');
+ const t=tally();const quotes=g=>{const out=[];for(const k in S.codes){if(S.codes[k]!==g)continue;const [i,id,q]=k.split('|');const r=S.data[i]?.find(x=>x.id===id);if(r?.o?.[q])out.push(r.o[q])}return [...new Set(out)].slice(0,3)};
+ const sec=(lv)=>`<h2>${lv==='K'?'ตอนที่ 2':'ตอนที่ 3'} ผลการประเมินระดับ${LV[lv]}</h2>${eqTab(lv)}<p>จากตารางพบว่า ${narr(lv)||'ยังไม่มีข้อมูลเพียงพอ'} ข้อสรุปภาพรวมระดับ${LV[lv]}คือ <b>${R.overall[lv].txt}</b>${bad(lv).length?` ตัวชี้วัดที่ยังไม่ผ่านหรือใกล้บรรลุ ได้แก่ ${bad(lv).map(c=>`${c} ${esc(EQT[c])}`).join(', ')}`:''}</p>${recTab(lv)}`;
+ const items=SRC.filter(i=>S.data[i].length).map(i=>{const D=INST[i];return T(`ผลรายข้อ แบบสอบถาม${D.name} (n = ${S.data[i].length})`,['ข้อ','ข้อคำถาม','n','x̄','S.D.','ระดับ'],R.items[i].map(x=>[esc(x.code),esc(x.text),x.n,f2(x.m),f2(x.sd),level(x.m,D.max)]))+`<p>ค่าความเชื่อมั่น (Cronbach's α): ${R.alpha[i].map(a=>`${esc(a.name)} ${a.a==null?'–':a.a.toFixed(3)}`).join('; ')}</p>`}).join('');
+ return `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานผลการประเมินการใช้หลักสูตรสถานศึกษา</title><style>body{font-family:"TH Sarabun New","Sarabun","Leelawadee UI",sans-serif;font-size:16pt;line-height:1.5;max-width:1000px;margin:24px auto;padding:0 24px;color:#000}h1{font-size:22pt;text-align:center}h2{font-size:18pt;margin-top:24pt}table{border-collapse:collapse;width:100%;margin:6pt 0 12pt;font-size:14pt}th,td{border:1px solid #444;padding:3pt 6pt;vertical-align:top}th{background:#eee}.cap{font-weight:bold;margin:12pt 0 2pt}</style></head><body>
+ <h1>รายงานผลการประเมินการใช้หลักสูตรสถานศึกษา<br>ปีการศึกษา ${esc(S.meta.year||'[ระบุ]')}</h1><p style="text-align:center">${esc(S.meta.school||'[ชื่อโรงเรียน]')}</p>${S.sample?'<p><b>หมายเหตุ: รายงานนี้สร้างจากข้อมูลตัวอย่าง ไม่ใช่ข้อมูลจริง</b></p>':''}
+ <h2>บทสรุปสำหรับผู้บริหาร</h2>${tblHTML(['มิติ','ปฐมวัย','ขั้นพื้นฐาน'],Object.keys(DIM).map(d=>[DIM[d],...['K','B'].map(l=>{const x=R.dims[l][d];return x.pct==null?'–':`ผ่าน ${x.ok}/${x.n} (${f1(x.pct)}%) ${x.txt}`})]).concat([['ข้อสรุปภาพรวม',R.overall.K.txt,R.overall.B.txt]]))}
+ <h2>บทที่ 4 ผลการวิเคราะห์ข้อมูล</h2><h2>ตอนที่ 1 ข้อมูลผู้ให้ข้อมูล</h2>${T('จำนวนผู้ให้ข้อมูลและอัตราตอบกลับ',['กลุ่ม','ประชากร','ผู้ตอบ','อัตราตอบกลับ'],SRC.map(i=>{const p=+S.meta.pop[i]||0,n=S.data[i].length;return [INST[i].name,p||'–',n,p?f1(n/p*100)+'%':'–']}))}
+ ${sec('K')}${sec('B')}<h2>ตอนที่ 4 ผลรายข้อและคุณภาพเครื่องมือ</h2>${items}
+ <h2>ตอนที่ 5 ผลการวิเคราะห์ข้อมูลเชิงคุณภาพ</h2>${T('ความถี่ของประเด็นจากคำตอบปลายเปิด',['ประเด็น',...SRC.map(i=>INST[i].short),'ตัวอย่างคำตอบ'],TAGS.map(g=>[g,...SRC.map(i=>t[i][g]),quotes(g).map(q=>'"'+esc(q)+'"').join('<br>')||'–']))}
+ <h2>ตอนที่ 6 การตรวจสอบสามเส้าและผลเวทีสะท้อนผล</h2>${T('ตัวชี้วัดที่ผลจากแหล่งข้อมูลไม่สอดคล้องกัน',['รหัส','ประเด็น','ผลการเทียบ','ผล'],EQ.filter(e=>R.eq[e[0]].tri==='ขัดแย้ง'||R.eq[e[0]].tri==='บางส่วน').map(([c,tx])=>[c,esc(tx),R.eq[c].tri,ST[R.eq[c].st]]))}
+ <p>เวทีสะท้อนผลจัดเมื่อ ${esc(S.forum.date||'[วันที่]')} ผู้เข้าร่วม ${esc(S.forum.people||'[ระบุ]')}</p>${tblHTML(['Keep','Fix','Start','Stop'],[[esc(S.forum.keep),esc(S.forum.fix),esc(S.forum.start),esc(S.forum.stop)]])}
+ ${T('บันทึกฉันทามติการปรับปรุงหลักสูตร',['ประเด็น','ส่วนที่แก้','EQ','ผู้รับผิดชอบ','กำหนดเสร็จ','ตัวชี้วัดความสำเร็จ'],S.consensus.map(c=>[c.issue,c.part,c.eq,c.owner,c.due,c.kpi].map(esc)))}
+ <p style="font-size:12pt;color:#555">สร้างจากระบบประเมินผลการใช้หลักสูตรสถานศึกษา เกณฑ์: x̄ ≥ 3.51 (มาตร 3 ระดับ ≥ 2.34), ร้อยละเทียบค่าเป้าหมาย, มิติผ่าน ≥ ร้อยละ 80 ของตัวชี้วัด</p></body></html>`}
+function codebook(){return [['ชุด','รหัส','ข้อความ','ประเภท','มาตรวัด','EQ ปฐมวัย','EQ ขั้นพื้นฐาน'],...SRC.flatMap(i=>{const D=INST[i];return [...D.meta.map(m=>[D.name,m[0],m[1],'ข้อมูลทั่วไป','','','']),...D.items.map(t=>[D.name,t[0],t[1],'มาตรประมาณค่า',SCALE[i],flat(t[2].K||[]).join(' '),flat(t[2].B||[]).join(' ')]),...D.open.map(o=>[D.name,o[0],o[1],'ปลายเปิด','','',''])]})]}
+async function doXLSX(){if(!window.XLSX){toast('ตัวสร้าง Excel ยังโหลดไม่เสร็จ ใช้ .csv แทนได้');return}const wb=XLSX.utils.book_new();const add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+  add('ผลราย EQ',eqRows());SRC.forEach(i=>add('รายข้อ '+i,[['ข้อ','ข้อคำถาม','n','x̄','S.D.','ระดับ','ไม่ทราบ %'],...R.items[i].map(x=>[x.code,x.text,x.n,x.m==null?'':+x.m.toFixed(2),x.sd==null?'':+x.sd.toFixed(2),level(x.m,INST[i].max),INST[i].unk?+x.unk.toFixed(1):''])]));
+  add('ผลผู้เรียน-เอกสาร',[['EQ','รายการ','ปีก่อน','ผลปีนี้','เป้าหมาย','ผลการตัดสิน'],...S.records.map(r=>[r.eq,r.label,r.prev??'',r.actual??'',r.target??'',judge(r)?.txt||''])]);
+  const t=tally();add('เชิงคุณภาพ',[['ประเด็น',...SRC.map(i=>INST[i].short)],...TAGS.map(g=>[g,...SRC.map(i=>t[i][g])])]);
+  add('ฉันทามติ',[['ประเด็น','ส่วนที่แก้','EQ','ผู้รับผิดชอบ','กำหนดเสร็จ','ตัวชี้วัด'],...S.consensus.map(c=>[c.issue,c.part,c.eq,c.owner,c.due,c.kpi])]);
+  SRC.forEach(i=>{const D=INST[i],rows=S.data[i];if(!rows.length)return;const mk=D.meta.map(m=>m[0]),ic=D.items.map(t=>t[0]),oc=D.open.map(o=>o[0]);
+    add('ข้อมูลดิบ '+i,[['id','แหล่ง',...mk,...ic,...oc],...rows.map(r=>[r.id,r.online?'ออนไลน์':'นำเข้า',...mk.map(k=>Array.isArray(r[k])?r[k].join(', '):(r[k]??'')),...ic.map(c=>r.v[c]??''),...oc.map(c=>r.o[c]??'')])])});
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});await saveFile(fn('ผลการประเมินหลักสูตร')+'.xlsx',new Uint8Array(buf))}
+
+/* ---------- built-in survey ---------- */
+const FM={P:[['P_ROLE','ท่านเกี่ยวข้องกับนักเรียนในฐานะ',['บิดา/มารดา','ปู่ย่าตายาย/ญาติ/ผู้ดูแล','กรรมการสถานศึกษา/ตัวแทนชุมชน']],['P_LEVEL','บุตรหลานของท่านเรียนอยู่ชั้น',['อนุบาล 1–3','ป.1–3','ป.4–6','ม.1–3']],['P_MEET','ปีนี้ท่านพบหรือคุยกับครูประจำชั้นประมาณ',['ไม่เคย','1–2 ครั้ง','3–5 ครั้ง','มากกว่า 5 ครั้ง'],0]],
+  T:[['T_ROLE','ตำแหน่ง',['ผู้บริหาร','ครูผู้สอน','ครูผู้ช่วย/พนักงานราชการ/ครูอัตราจ้าง']],['T_LEVEL','ระดับที่สอน (เลือกได้มากกว่า 1)',['ปฐมวัย','ป.1–3','ป.4–6','ม.1–3'],1,1],['T_EXP','ประสบการณ์สอน',['ต่ำกว่า 5 ปี','5–10 ปี','11–20 ปี','มากกว่า 20 ปี'],0]],
+  L:[['GRADE','หนูเรียนอยู่ชั้น',['ป.1','ป.2','ป.3']]],U:[['GRADE','เรียนอยู่ชั้น',['ป.4','ป.5','ป.6','ม.1','ม.2','ม.3']]]};
+const OPT={P:[[5,'เห็นชัดเจนมาก'],[4,'เห็นค่อนข้างชัด'],[3,'เห็นบ้าง'],[2,'เห็นน้อย'],[1,'ไม่เห็นเลย'],[0,'ไม่ทราบ']],T:[[5,'มากที่สุด'],[4,'มาก'],[3,'ปานกลาง'],[2,'น้อย'],[1,'น้อยที่สุด']],U:[[5,'จริงที่สุด'],[4,'ค่อนข้างจริง'],[3,'จริงบ้าง'],[2,'ไม่ค่อยจริง'],[1,'ไม่จริงเลย']],L:[[3,'ใช่มาก'],[2,'ใช่บ้าง'],[1,'ไม่ใช่']]};
+const optFor=(i,c)=>i==='P'&&c==='5.5'?OPT.T:OPT[i];
+const RNAME={P:'ผู้ปกครองและชุมชน',T:'ครูและผู้บริหาร',L:'นักเรียน ป.1–3',U:'นักเรียน ป.4–ม.3'};
+const RDESC={P:'ตอบจากสิ่งที่เห็นในตัวลูกที่บ้าน ใช้เวลาประมาณ 10 นาที',T:'ความเหมาะสมของหลักสูตรและการนำไปใช้ ประมาณ 20 นาที',L:'10 ข้อ ครูอ่านให้ฟังทีละข้อ ตอบด้วยหน้ายิ้ม',U:'20 ข้อ ใช้เวลาประมาณ 10 นาที'};
+const INTRO={P:'<p><b>เรียน ท่านผู้ปกครองที่เคารพ</b> โรงเรียนอยากทราบว่าตลอดปีการศึกษานี้ ท่านเห็นลูกหลานเปลี่ยนแปลงไปอย่างไร ท่านไม่จำเป็นต้องรู้จักเอกสารหลักสูตร ตอบจากสิ่งที่เห็นจริงที่บ้าน ไม่มีคำตอบถูกหรือผิด และไม่มีผลต่อคะแนนของนักเรียน หากมีบุตรหลานหลายคน โปรดตอบ 1 ชุดต่อ 1 คน</p>',
+  T:'<p>แบบสอบถามนี้มุ่งหาจุดแข็งและจุดที่ควรพัฒนาของ<b>หลักสูตร</b> ไม่ใช่การประเมินครูรายบุคคล โปรดตอบตามสภาพที่เกิดขึ้นจริงในปีการศึกษานี้ ผลวิเคราะห์รายงานเป็นภาพรวมรายกลุ่ม</p>',
+  L:'<p><b>สำหรับครูผู้อ่าน:</b> ควรเป็นครูที่ไม่ใช่ครูประจำชั้น อ่านให้นักเรียนฟังทีละข้อ บอกว่าไม่มีถูกหรือผิดและไม่มีคะแนน ถ้าใช่มากให้เลือกหน้ายิ้มกว้าง ใช่บ้างเลือกหน้ายิ้ม ไม่ใช่เลือกหน้าเฉย</p>',
+  U:'<p>แบบสอบถามนี้ไม่มีผลต่อคะแนนและไม่ต้องใส่ชื่อ ตอบตามความรู้สึกจริงของเรา เพื่อให้โรงเรียนปรับการเรียนปีหน้าให้ดีขึ้น</p>'};
+const ICON={P:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="15" r="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M9 56c0-13 6-21 15-21s15 8 15 21" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="47" cy="30" r="6" fill="var(--acc)"/><path d="M37 56c0-9 4-15 10-15s10 6 10 15" fill="none" stroke="var(--acc)" stroke-width="3"/></svg>',
+  T:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="8" width="40" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 29l8-8 6 5 12-12" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="33" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M40 58c0-9 4-15 11-15s11 6 11 15" fill="none" stroke="currentColor" stroke-width="3"/></svg>',
+  L:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="var(--acc)" fill-opacity=".16" stroke="currentColor" stroke-width="3"/><circle cx="23" cy="27" r="3.5" fill="currentColor"/><circle cx="41" cy="27" r="3.5" fill="currentColor"/><path d="M19 38q13 14 26 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  U:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 16c-8-5-18-5-25-2v38c7-3 17-3 25 2 8-5 18-5 25-2V14c-7-3-17-3-25 2z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 16v38" stroke="var(--acc)" stroke-width="3"/></svg>'};
+const face=v=>`<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="var(--face)" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="20" r="2.6" fill="currentColor"/><circle cx="31" cy="20" r="2.6" fill="currentColor"/><path d="${v===3?'M13 27q11 13 22 0':v===2?'M16 30q8 6 16 0':'M16 32h16'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const privacyText=()=>MODE==='local'?'โหมดทดลอง: คำตอบบันทึกไว้ในเครื่องนี้':'ไม่ต้องระบุชื่อ โรงเรียนรายงานผลเป็นภาพรวมเท่านั้น';
+let FORM={step:'role',meta:{},ans:{},o:{}};
+try{const d=JSON.parse(localStorage.getItem('curriculum-eval-draft')||'null');if(d&&d.inst&&d.step==='form')FORM=d}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem('curriculum-eval-draft',JSON.stringify(FORM))}catch(e){}};
+const clearDraft=()=>{try{localStorage.removeItem('curriculum-eval-draft')}catch(e){}};
+function formSections(i,m){const pick=f=>INST[i].items.filter(x=>f(x[0])).map(x=>x[0]);
+  if(i==='P'){const k=lvFrom(m.P_LEVEL||''),s=[{t:'ตอนที่ 2 ความสุขของลูกและการสื่อสารของโรงเรียน',items:pick(c=>c.startsWith('2.'))}];
+    if(k.includes('K'))s.push({t:'ตอนที่ 3 สิ่งที่ท่านเห็นจากตัวลูก',items:pick(c=>c.startsWith('3ก')),home:1});else if(k.includes('B'))s.push({t:'ตอนที่ 3 สิ่งที่ท่านเห็นจากตัวลูก',items:pick(c=>c.startsWith('3ข')),home:1});
+    if(/กรรมการ|ชุมชน/.test(m.P_ROLE||''))s.push({t:'ตอนที่ 4 สำหรับกรรมการสถานศึกษาและตัวแทนชุมชน',items:pick(c=>c.startsWith('4.'))});
+    s.push({t:'ภาพรวม',items:['5.5']});return s}
+  if(i==='T'){const n=(a,b)=>INST.T.items.slice(a-1,b).map(x=>x[0]);const s=[{t:'ด้านบริบท',items:n(1,6)},{t:'ด้านปัจจัยนำเข้า',items:n(7,13)},{t:'ด้านกระบวนการ',items:n(14,22)},{t:'ด้านผลผลิต',items:n(23,27)}];
+    if((m.T_LEVEL||[]).includes('ปฐมวัย'))s.push({t:'เฉพาะครูปฐมวัย',items:n(28,35)});if(/ผู้บริหาร/.test(m.T_ROLE||''))s.push({t:'เฉพาะผู้บริหารและหัวหน้างานวิชาการ',items:n(36,40)});return s}
+  return [{t:'',items:INST[i].items.map(x=>x[0])}]}
+function qHTML(i,c){const t=INST[i].items.find(x=>x[0]===c)[1],opts=optFor(i,c),v=FORM.ans[c],num=/^[TLU]/.test(c)?c.slice(1):c;
+  return `<fieldset class="q" id="q-${esc(c)}"><legend><b>${esc(num)}</b>${esc(t)}</legend><div class="opts${i==='L'?' kid':''}" style="--n:${opts.length}">${opts.map(([val,l],k)=>`<label class="op"><input type="radio" id="a-${esc(c)}-${k}" name="q_${esc(c)}" data-q="${esc(c)}" value="${val}"${v===val?' checked':''}><span>${i==='L'?face(val):`<b>${val===0?'–':val}</b>`}<small>${l}</small></span></label>`).join('')}</div></fieldset>`}
+V.form=()=>{const yr=CFG.year?` ปีการศึกษา ${esc(CFG.year)}`:'',sch=CFG.school?`<p class="mute">${esc(CFG.school)}</p>`:'';
+  const open=SRC.filter(i=>CFG.open?.[i]!==false);
+  if(FORM.step==='done')return `<div class="fhead"><h1>แบบประเมินผลการใช้หลักสูตร${yr}</h1>${sch}</div><div class="panel done"><h2>ขอบคุณที่ช่วยประเมิน</h2><p>ส่งแบบประเมิน${esc(RNAME[FORM.inst])}เรียบร้อยแล้ว คำตอบจะนำไปใช้ปรับปรุงหลักสูตรปีการศึกษาถัดไป</p><div class="row"><button class="pri" data-act="fNew" data-i="${FORM.inst}">ตอบแบบเดิมอีกครั้ง (ผู้ตอบคนถัดไป)</button><button data-act="fHome">กลับหน้าเลือกแบบประเมิน</button></div></div>`;
+  if(FORM.step!=='form'||!FORM.inst)return `<div class="fhead"><h1>แบบประเมินผลการใช้หลักสูตร${yr}</h1>${sch}</div>`+(open.length?`<p>เลือกแบบประเมินที่ตรงกับท่าน</p><div class="roles">${open.map(i=>`<button class="role" data-act="fPick" data-i="${i}">${ICON[i]}<b>${RNAME[i]}</b><span>${RDESC[i]}</span></button>`).join('')}</div><p class="mute" style="margin-top:14px;font-size:13px">${privacyText()}</p>${MODE==='local'&&!ADMIN?`<div class="row"><button data-act="kioskExport">ส่งออกคำตอบในเครื่องนี้ (${SRC.reduce((a,i)=>a+RESP[i].length,0)} ฉบับ) .json</button></div>`:''}${ADMIN?'':'<p style="margin-top:32px;font-size:13px"><a class="mute" href="#admin">สำหรับผู้ดูแลระบบ</a></p>'}`:`<div class="panel"><h2>ขณะนี้ยังไม่เปิดรับแบบประเมิน</h2><p class="mute">โปรดติดต่อโรงเรียน</p></div>`);
+  const i=FORM.inst,D=INST[i],secs=formSections(i,FORM.meta),need=secs.flatMap(s=>s.items),done=need.filter(c=>FORM.ans[c]!=null).length;
+  return `<div class="fbar"><button data-act="fHome" aria-label="กลับไปเลือกแบบประเมิน">กลับ</button><div class="prog"><span>${esc(RNAME[i])} · ตอบแล้ว <b id="pdone">${done}</b>/<span id="pneed">${need.length}</span> ข้อ</span><i><em id="pbar" style="width:${need.length?done/need.length*100:0}%"></em></i></div></div>
+  <div class="fhead"><h1 class="sm">แบบประเมินผลการใช้หลักสูตร${yr}</h1>${sch}</div><div class="panel intro">${INTRO[i]}<p class="mute" style="margin:6px 0 0;font-size:13px">${privacyText()}</p></div>
+  <section class="fsec"><h2>ข้อมูลทั่วไป</h2>${FM[i].map(([k,l,opts,req=1,multi])=>`<fieldset class="meta panel" id="m-${k}"><legend>${esc(l)}${req?' <span class="req">*</span>':''}</legend><div class="chips2">${opts.map((o,x)=>`<label class="ch"><input type="${multi?'checkbox':'radio'}" id="fm-${k}-${x}" name="m_${k}" data-fmeta="${k}" value="${esc(o)}"${(multi?(FORM.meta[k]||[]).includes(o):FORM.meta[k]===o)?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`).join('')}</section>
+  ${i==='P'&&!FORM.meta.P_LEVEL?'<p class="mute">เลือกชั้นของบุตรหลานก่อน แล้วข้อคำถามตอนที่ 3 จะปรากฏ</p>':''}
+  ${secs.map(s=>`<section class="fsec">${s.t?`<h2>${esc(s.t)}</h2>`:''}${s.home?'<p class="mute">ตอบจากสิ่งที่เห็นจริงที่บ้านตลอดปีการศึกษา ถ้าไม่ได้สังเกตให้เลือก "ไม่ทราบ"</p>':''}${s.items.map(c=>qHTML(i,c)).join('')}</section>`).join('')}
+  <section class="fsec"><h2>ความคิดเห็นเพิ่มเติม <span class="mute" style="font-weight:400;font-size:15px">(ไม่บังคับ)</span></h2><div class="panel">${D.open.map(([c,l])=>`<label class="open">${esc(l)}<textarea id="o-${esc(c)}" data-fopen="${esc(c)}" rows="2">${esc(FORM.o[c]||'')}</textarea></label>`).join('')}</div></section>
+  ${FORM.err?`<div class="note err" style="margin-top:16px">${esc(FORM.err)}</div>`:''}
+  <div class="row" style="margin-top:18px"><button class="pri big" data-act="fSubmit"${FORM.busy?' disabled':''}>${FORM.busy?'กำลังส่ง…':'ส่งแบบประเมิน'}</button></div>`};
+async function submitForm(){const inst=FORM.inst,need=formSections(inst,FORM.meta).flatMap(s=>s.items);
+  const missM=FM[inst].filter(m=>(m[3]??1)&&!(Array.isArray(FORM.meta[m[0]])?FORM.meta[m[0]].length:FORM.meta[m[0]])).map(m=>'m-'+m[0]);
+  const miss=[...missM,...need.filter(c=>FORM.ans[c]==null).map(c=>'q-'+c)];
+  if(miss.length){miss.forEach(id=>document.getElementById(id)?.classList.add('miss'));document.getElementById(miss[0])?.scrollIntoView({block:'center',behavior:'smooth'});toast(`ยังไม่ได้ตอบ ${miss.length} ข้อ`);return}
+  if(MODE==='pending'){toast('กำลังเชื่อมต่อระบบ ลองอีกครั้งในอีกสักครู่');return}
+  const payload={inst,ts:Date.now(),meta:JSON.parse(JSON.stringify(FORM.meta)),a:Object.entries(FORM.ans).filter(([c])=>need.includes(c)),o:Object.entries(FORM.o).filter(([,t])=>t&&t.trim())};
+  const asRow=id=>finishRow(inst,{id,ts:payload.ts,online:1,...payload.meta,v:Object.fromEntries(payload.a),o:Object.fromEntries(payload.o)});
+  FORM.busy=true;FORM.err='';render(null,1);
+  try{if(MODE==='local'){RESP[inst].push(asRow('L~'+Date.now().toString(36)));saveLocal()}
+    else{const j=await api('submit',{inst,meta:payload.meta,a:payload.a,o:payload.o});if(ADMIN)RESP[inst].push(asRow(j.id))}
+    FORM={inst,step:'done',meta:{},ans:{},o:{}};clearDraft();render();scrollTo(0,0)}
+  catch(e){FORM.busy=false;FORM.err='ส่งไม่สำเร็จ: '+(e?.message||'')+' ลองกดส่งอีกครั้ง';render(null,1)}}
+
+/* ---------- manage ---------- */
+V.manage=()=>{const recent=SRC.flatMap(i=>RESP[i].map(r=>({i,r}))).sort((a,b)=>(b.r.ts||0)-(a.r.ts||0)).slice(0,40);const nr=SRC.reduce((a,i)=>a+RESP[i].length,0);
+  return `${sampleNote()}<h1>จัดการแบบประเมิน</h1><p class="mute">${MODE==='gas'?'ข้อมูลเก็บใน Google Sheets ผ่าน Apps Script':'โหมดทดลอง: ยังไม่ได้ใส่ GAS_URL ใน config.js ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น'}${lastLoad?` · โหลดล่าสุด ${lastLoad.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`:''}</p>
+  ${loadNote?`<div class="note">${esc(loadNote)}</div>`:''}
+  <div class="grid2"><div class="panel"><h2>เปิดรับแบบประเมิน</h2>${SRC.map(i=>`<label class="sw"><input type="checkbox" id="op_${i}" data-openf="${i}"${CFG.open?.[i]!==false?' checked':''}> ${INST[i].name}</label>`).join('')}
+   <div class="form" style="margin-top:12px"><label>ชื่อโรงเรียน<input id="m_school" data-meta="school" value="${esc(CFG.school)}"></label><label>ปีการศึกษา<input id="m_year" data-meta="year" value="${esc(CFG.year)}"></label>${SRC.map(i=>`<label>จำนวนประชากร${INST[i].short}<input id="m_pop_${i}" type="number" min="0" data-pop="${i}" value="${esc(AST.pop[i]||'')}"></label>`).join('')}</div></div>
+   <div class="panel"><h2>จำนวนคำตอบ</h2><div class="scroll"><table><thead><tr><th>ชุด</th><th class="n">ส่งในระบบ</th><th class="n">นำเข้าจากไฟล์</th><th class="n">รวม</th></tr></thead><tbody>${SRC.map(i=>`<tr><td>${INST[i].name}</td><td class="n">${RESP[i].length}</td><td class="n">${IMP[i].length}</td><td class="n"><b>${RESP[i].length+IMP[i].length}</b></td></tr>`).join('')}</tbody></table></div>
+   <div class="row"><button data-act="refresh">รีเฟรชข้อมูล</button><button data-act="demoToggle">${isDemo()?'ปิดโหมดสาธิต':'ดูโหมดสาธิต'}</button><a class="btn" href="#form">เปิดหน้าแบบประเมิน</a>${MODE==='gas'?'<button data-act="logout">ออกจากระบบผู้ดูแล</button>':''}</div></div></div>
+  <div class="panel" style="margin-top:16px"><h2>ให้ผู้ตอบเข้าถึงแบบประเมิน</h2><ol class="steps"><li><b>ลิงก์สำหรับผู้ตอบ</b> ส่งทาง LINE หรือทำเป็น QR code ผู้ตอบไม่ต้องมีบัญชีใด ๆ<input readonly value="${esc(location.href.split('#')[0])}" style="width:100%;margin-top:6px" aria-label="ลิงก์แบบประเมิน"></li><li><b>ผู้ดูแล</b> เข้าลิงก์เดียวกันแล้วต่อท้ายด้วย <code>#admin</code> ใส่รหัสผู้ดูแล (ADMIN_KEY ใน Apps Script)</li><li>ข้อมูลอยู่ในชีต <code>responses</code> และ <code>store</code> ของ Google Sheets โรงเรียน ไม่ควรแก้ไขชีตโดยตรงระหว่างเปิดรับ</li><li>นักเรียน ป.1–3 ให้ครูเปิดแบบประเมินบนเครื่องของโรงเรียน อ่านให้ฟัง แล้วกด "ตอบแบบเดิมอีกครั้ง" สำหรับคนถัดไป</li></ol></div>
+  <h2 style="margin-top:24px">คำตอบล่าสุดที่ส่งในระบบ</h2><div class="panel scroll">${recent.length?`<table class="stack"><thead><tr><th>เวลา</th><th>ชุด</th><th>ข้อมูลผู้ตอบ</th><th class="n">ข้อที่ตอบ</th><th></th></tr></thead><tbody>${recent.map(({i,r})=>`<tr><td data-l="เวลา">${r.ts?esc(new Date(r.ts).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})):'–'}</td><td data-l="ชุด">${INST[i].short}</td><td data-l="ผู้ตอบ">${esc([r.role,r.lvt,r.grade].filter(Boolean).join(' · ')||'–')}</td><td class="n" data-l="ข้อที่ตอบ">${Object.keys(r.v).length}</td><td><button class="danger" data-act="delResp" data-id="${esc(r.id)}">${wipeArm===r.id?'ยืนยันลบ?':'ลบ'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">ยังไม่มีคำตอบที่ส่งในระบบ</p>'}</div>
+  ${nr?`<div class="row"><button class="danger" data-act="delAllResp">${wipeArm==='allresp'?`ยืนยันลบคำตอบในระบบทั้ง ${nr} ฉบับ?`:'ลบคำตอบในระบบทั้งหมด'}</button></div>`:''}`};
+async function delResp(id){if(MODE==='gas')await queue(()=>api('deleteRows',{ids:[id]}));
+  SRC.forEach(i=>RESP[i]=RESP[i].filter(r=>r.id!==id));for(const k in AST.codes)if(k.split('|')[1]===id)delete AST.codes[k];saveLocal();saveAdmin();render();toast('ลบคำตอบแล้ว')}
+async function delAll(){const set=new Set(SRC.flatMap(i=>RESP[i].map(r=>r.id)));if(MODE==='gas')await queue(()=>api('deleteOnline'));
+  SRC.forEach(i=>RESP[i]=[]);for(const k in AST.codes)if(set.has(k.split('|')[1]))delete AST.codes[k];saveLocal();saveAdmin();render();toast('ลบคำตอบในระบบทั้งหมดแล้ว')}
+V.login=()=>`<div class="panel" style="max-width:460px;margin:32px auto"><h1 class="sm">เข้าสู่ระบบผู้ดูแล</h1><p class="mute">ใช้รหัสผู้ดูแล (ADMIN_KEY) ที่ตั้งไว้ใน Apps Script</p><form id="loginf"><label style="display:flex;flex-direction:column;gap:6px">รหัสผู้ดูแล<input id="adminkey" type="password" autocomplete="current-password" required></label><div class="row"><button class="pri" type="submit">เข้าสู่ระบบ</button><a class="btn" href="#form">กลับไปหน้าแบบประเมิน</a></div></form></div>`;
+
+/* ---------- events ---------- */
+let wipeArm=null;
+const dis=()=>S?.sample?' disabled':'';
+const guard=()=>{if(S.sample){toast('โหมดสาธิตแก้ไขไม่ได้ ปิดโหมดสาธิตก่อน');return true}return false};
+const ACT={
+ demoToggle(){if(isDemo()){demoOff=true;demoOn=false}else demoOn=true;render()},
+ tpl(b){const i=b.dataset.i;const F=fields(i);saveFile(`แม่แบบ ${INST[i].name}.csv`,toCSV([[...F.filter(f=>f.meta),...F.filter(f=>!f.meta)].map(f=>f.code)]))},
+ wipe(b){const i=b.dataset.i;if(wipeArm!==i){wipeArm=i;render();return}wipeArm=null;const ids=new Set(IMP[i].map(r=>r.id));IMP[i]=[];for(const k in AST.codes)if(ids.has(k.split('|')[1]))delete AST.codes[k];saveImport(i);saveAdmin();render();toast('ล้างข้อมูลที่นำเข้าของ'+INST[i].short+'แล้ว')},
+ reset(){if(wipeArm!=='all'){wipeArm='all';render();return}wipeArm=null;const pop=AST.pop;AST=defAST();AST.pop=pop;SRC.forEach(i=>{IMP[i]=[];saveImport(i)});saveAdmin();render();toast('ล้างข้อมูลแล้ว')},
+ commit(b){commit(b.dataset.i,b.dataset.mode)},cancel(b){delete pend[b.dataset.i];render()},
+ selItem(b){sel.item=b.dataset.i;render()},selQual(b){sel.qual=b.dataset.i;render()},
+ addCons(){if(guard())return;AST.consensus.push({issue:'',part:'',eq:'',owner:'',due:'',kpi:''});saveAdmin();render()},
+ delCons(b){if(guard())return;AST.consensus.splice(+b.dataset.i,1);saveAdmin();render()},
+ fromIssues(){if(guard())return;const have=new Set(AST.consensus.map(c=>c.eq));let n=0;EQ.forEach(([c,t])=>{const q=R.eq[c];if((q.st==='bad'||q.tri==='ขัดแย้ง')&&!have.has(c)){AST.consensus.push({issue:t,part:'',eq:c,owner:'',due:'',kpi:''});n++}});saveAdmin();render();toast(n?`เพิ่ม ${n} ประเด็น`:'ไม่มีประเด็นใหม่ที่ต้องเพิ่ม')},
+ report(){saveFile(fn('รายงานผลการประเมินการใช้หลักสูตร')+'.html',reportHTML())},
+ xlsx(){doXLSX()},csv(){saveFile(fn('ผลราย EQ')+'.csv',toCSV(eqRows()))},
+ json(){saveFile(fn('โครงการประเมินหลักสูตร')+'.json',JSON.stringify({version:2,CFG,AST,IMP:packAll(IMP),RESP:packAll(RESP)}))},
+ codebook(){saveFile('รหัสข้อคำถาม.csv',toCSV(codebook()))},
+ logout(){ADMIN=false;ADMKEY='';try{sessionStorage.removeItem('cev-admin')}catch(e){}location.hash='form';render()},
+ refresh(){if(MODE==='gas')loadAdmin();else{render();toast('โหมดเครื่องนี้ แสดงข้อมูลล่าสุดแล้ว')}},
+ delResp(b){const id=b.dataset.id;if(wipeArm!==id){wipeArm=id;render();return}wipeArm=null;delResp(id)},
+ delAllResp(){if(wipeArm!=='allresp'){wipeArm='allresp';render();return}wipeArm=null;delAll()},
+ fPick(b){FORM={inst:b.dataset.i,step:'form',meta:{},ans:{},o:{}};saveDraft();render();scrollTo(0,0)},
+ fHome(){FORM={step:'role',meta:{},ans:{},o:{}};clearDraft();render();scrollTo(0,0)},
+ fNew(b){FORM={inst:b.dataset.i,step:'form',meta:{},ans:{},o:{}};render();scrollTo(0,0)},
+ fSubmit(){submitForm()},
+ kioskExport(){const d=new Date();saveFile(`คำตอบแบบประเมิน ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({version:2,kind:'responses',RESP:packAll(RESP)}))}};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-eq]');if(a){const c=a.dataset.eq;setTimeout(()=>{const el=document.getElementById('eq-'+c);if(el){el.scrollIntoView({block:'center'});el.classList.add('hl')}},60);return}
+  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;if(wipeArm&&!['wipe','reset','delResp','delAllResp'].includes(b.dataset.act))wipeArm=null;ACT[b.dataset.act]?.(b)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.meta){CFG[d.meta]=t.value;saveCfg();setSub()}
+  else if(d.pop){AST.pop[d.pop]=t.value;saveAdmin()}
+  else if(d.forum){S.forum[d.forum]=t.value;saveAdmin()}
+  else if(d.cons!=null){S.consensus[+d.cons][d.f]=t.value;saveAdmin()}
+  else if(d.rec){const r=S.records.find(x=>x.id===d.rec);r[d.f]=d.f==='label'?t.value:(t.value===''?null:Number(t.value));saveAdmin()}
+  else if(d.fopen){FORM.o[d.fopen]=t.value;saveDraft()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.q){FORM.ans[d.q]=+t.value;t.closest('.q')?.classList.remove('miss');const need=formSections(FORM.inst,FORM.meta).flatMap(s=>s.items),dn=need.filter(c=>FORM.ans[c]!=null).length;$('#pdone').textContent=dn;$('#pbar').style.width=(need.length?dn/need.length*100:0)+'%';saveDraft()}
+  else if(d.fmeta){const k=d.fmeta;if(t.type==='checkbox'){const a=new Set(FORM.meta[k]||[]);t.checked?a.add(t.value):a.delete(t.value);FORM.meta[k]=[...a]}else FORM.meta[k]=t.value;saveDraft();render(t.id,1)}
+  else if(d.openf){CFG.open[d.openf]=t.checked;saveCfg()}
+  else if(d.rec||d.pop){render(t.id)}
+  else if(d.map){pend[d.map].map[d.code]=+t.value;render(t.id)}
+  else if(d.codeKey){if(S.sample)return;if(t.value)S.codes[d.codeKey]=t.value;else delete S.codes[d.codeKey];saveAdmin();render(sel.untag?null:t.id,1)}
+  else if(t.id==='untag'){sel.untag=t.checked;render(null,1)}
+  else if(d.file){const f=t.files[0];if(f)readFile(d.file,f);t.value=''}
+  else if(t.hasAttribute('data-merge')){const files=[...t.files];t.value='';Promise.all(files.map(f=>f.text())).then(txts=>{const have=new Set(SRC.flatMap(i=>[...IMP[i],...RESP[i]].map(r=>r.id)));let n=0,touched=new Set();
+    txts.forEach(x=>{const j=JSON.parse(x);if(j.version!==2)throw new Error('ไฟล์ไม่ใช่รูปแบบของระบบนี้');const rs=unpackAll(j.RESP),im=unpackAll(j.IMP);SRC.forEach(i=>[...rs[i],...im[i]].forEach(r=>{if(have.has(r.id))return;have.add(r.id);IMP[i].push(finishRow(i,r));touched.add(i);n++}))});
+    demoOn=false;touched.forEach(i=>saveImport(i));render();toast(n?`รวมคำตอบใหม่ ${n} ฉบับ`:'ไม่มีคำตอบใหม่ (ซ้ำทั้งหมด)')}).catch(err=>toast('รวมไม่ได้: '+err.message))}
+  else if(t.hasAttribute('data-proj')){const f=t.files[0];if(f)f.text().then(x=>{const j=JSON.parse(x);
+    if(j.version===2){CFG={...defCFG(),...j.CFG};AST={...defAST(),...j.AST};const im=unpackAll(j.IMP),rs=unpackAll(j.RESP);SRC.forEach(i=>IMP[i]=[...im[i],...rs[i]])}
+    else if(j.data&&j.records){AST={...defAST(),pop:j.meta?.pop||AST.pop,records:j.records,codes:j.codes||{},forum:j.forum||defAST().forum,consensus:j.consensus||[]};SRC.forEach(i=>IMP[i]=j.data[i]||[]);CFG.school=j.meta?.school||CFG.school;CFG.year=j.meta?.year||CFG.year}
+    else throw new Error('ไม่ใช่ไฟล์โครงการของระบบนี้');
+    demoOn=false;saveCfg();saveAdmin();SRC.forEach(i=>saveImport(i));render();toast('นำเข้าไฟล์โครงการแล้ว')}).catch(err=>toast('นำเข้าไม่ได้: '+err.message));t.value=''}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='loginf')return;e.preventDefault();ADMKEY=$('#adminkey').value.trim();const btn=e.target.querySelector('button');btn.disabled=true;
+  try{await api('login');ADMIN=true;try{sessionStorage.setItem('cev-admin',ADMKEY)}catch(_){}location.hash='overview';loadAdmin()}catch(err){ADMKEY='';btn.disabled=false;toast(err.message)}});
+document.addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest('[data-drop]');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(!z)return;e.preventDefault();z.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readFile(z.dataset.drop,f)});
+
+/* ---------- render & boot ---------- */
+const TABS=[['form','แบบประเมิน'],['overview','ภาพรวม'],['import','นำเข้าข้อมูล'],['records','ผลผู้เรียนและเอกสาร'],['analysis','ผลวิเคราะห์'],['qual','เชิงคุณภาพ'],['forum','เวทีสะท้อนผล'],['export','ส่งออก'],['manage','จัดการ']];
+function setSub(){$('#sub').textContent=`${CFG.school||'ปฐมวัยและการศึกษาขั้นพื้นฐาน'}${CFG.year?' · ปีการศึกษา '+CFG.year:''}`}
+function render(focusId,keep){buildS();const h=location.hash.slice(1);const route=ADMIN?(TABS.some(t=>t[0]===h)?h:'overview'):(h==='admin'?'login':'form');
+  if(route!=='form')R=compute();
+  const nav=$('#nav');nav.hidden=!ADMIN;if(ADMIN)nav.innerHTML=TABS.map(([k,l])=>`<a href="#${k}"${k===route?' class="on"':''}>${l}</a>`).join('');
+  $('#who').textContent=ADMIN?(MODE==='local'?'ผู้ดูแล · โหมดทดลองในเครื่อง':'ผู้ดูแลระบบ'):'';
+  const y=scrollY;$('#app').innerHTML=V[route]();setSub();document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
+  if(focusId||keep){scrollTo(0,y);const el=focusId&&document.getElementById(focusId);if(el)el.focus({preventScroll:true})}}
+addEventListener('hashchange',()=>{wipeArm=null;render();scrollTo(0,0)});
+render();
+(async()=>{if(MODE==='local'){ADMIN=new URLSearchParams(location.search).get('mode')!=='kiosk';loadLocal();render();return}
+  try{const j=await api('getConfig');if(j.cfg)CFG={...defCFG(),...j.cfg}}catch(e){toast('เชื่อมต่อฐานข้อมูลไม่ได้: '+e.message)}
+  let k='';try{k=sessionStorage.getItem('cev-admin')||''}catch(e){}
+  if(k){ADMKEY=k;try{await api('login');ADMIN=true;render();loadAdmin();return}catch(e){ADMKEY='';try{sessionStorage.removeItem('cev-admin')}catch(_){}}}
+  render()})();
+}
+</script>
+</body>
+</html>
